@@ -127,7 +127,7 @@ export default function WorkSection() {
     if (project.id === 'fluxora' || total <= 2) {
       return 'md:col-span-12';
     }
-    if (filter === 'all' && index >= 5) {
+    if (filter === 'web' && total === 4 && index >= 1) {
       return index === total - 1
         ? 'md:col-span-12 lg:col-span-4'
         : 'md:col-span-6 lg:col-span-4';

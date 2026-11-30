@@ -39,6 +39,18 @@ export const PROJECTS: Project[] = [
     category: "web"
   },
   {
+    id: "xeron-fitness",
+    title: "XERON",
+    tagline: "Compete Without Limits",
+    description: "A bold, performance-driven fitness website built around the idea of competing without limits, with a high-energy design and a responsive experience across devices.",
+    longDescription: "Compete Without Limits. A bold, performance-driven fitness website built around the idea of competing without limits, with a high-energy design and a responsive experience across devices.",
+    thumbnailUrl: "https://plain-eeur-prod-public.komododecks.com/202607/23/S2H4Mmx90OSHnV1vEq3V/image.jpg",
+    tags: ["Web App", "Fitness", "Responsive Design", "Vercel"],
+    projectUrl: "https://xeronfitness.vercel.app/",
+    isExternal: true,
+    category: "web"
+  },
+  {
     id: "xeron-sports",
     title: "Xeron Sports",
     description: "Live website built for a premium sports goods manufacturer & exporter based in Sialkot. Designed and developed a professional business website showcasing products, company profile, and export services.",
