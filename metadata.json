@@ -1,0 +1,6 @@
+{
+  "name": "Feeza Afzal Portfolio",
+  "description": "A minimal, clean portfolio website for Feeza Afzal, featuring work in graphic design, web development, content writing, and illustrative design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
