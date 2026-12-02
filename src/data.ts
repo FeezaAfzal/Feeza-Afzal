@@ -142,6 +142,17 @@ export const EDUCATION: EducationItem[] = [
 
 export const CERTIFICATIONS: Certification[] = [
   {
+    id: "google-connect-and-protect-networks-security",
+    name: "Connect and Protect: Networks and Network Security",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 1, 2026",
+    category: "ai_tech",
+    badgeIcon: "cpu",
+    imageUrl: "https://s3.amazonaws.com/coursera_assets/meta_images/generated/CERTIFICATE_LANDING_PAGE/CERTIFICATE_LANDING_PAGE~VZ8X1J05KL27/CERTIFICATE_LANDING_PAGE~VZ8X1J05KL27.jpeg",
+    description: "Course certificate for successfully completing Connect and Protect: Networks and Network Security, an online course authorized by Google and offered through Coursera."
+  },
+  {
     id: "alibaba-cloud-ai-hackathon-2026",
     name: "Alibaba Cloud AI Hackathon Pakistan 2026",
     issuer: "Alibaba Cloud, Cognix & University of Central Punjab",
