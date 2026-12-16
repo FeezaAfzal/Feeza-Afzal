@@ -22,6 +22,7 @@ import { EDITORIAL_EASE, clipReveal, staggerContainer, fadeUp, viewportConfig } 
 import Magnetic from './ui/Magnetic';
 import SplitTextReveal from './ui/SplitTextReveal';
 import AnimatedCounter from './ui/AnimatedCounter';
+import SectionDivider from './ui/SectionDivider';
 
 interface HomeSectionProps {
   onViewWork: () => void;
@@ -51,6 +52,11 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
+  const [canPointerEffects, setCanPointerEffects] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(pointer: fine) and (hover: hover) and (min-width: 1024px)').matches
+      : true
+  );
   const [showIntroOverlay, setShowIntroOverlay] = useState<boolean>(
     () => !hasPlayedIntroSequence && !shouldReduceMotion
   );
@@ -60,26 +66,36 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
   const [loaderPercent, setLoaderPercent] = useState<number>(0);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
-  // Subtle scroll-linked parallax on hero portrait
+  // Subtle scroll-linked parallax on hero portrait (desktop fine-pointer only)
   const { scrollY } = useScroll();
-  const parallaxY = useTransform(scrollY, [0, 600], [0, shouldReduceMotion || !isDesktop ? 0 : 32]);
+  const parallaxY = useTransform(scrollY, [0, 600], [0, shouldReduceMotion || !canPointerEffects ? 0 : 28]);
 
-  // Gentle mouse parallax for floating glass chips around hero portrait (kept safely within bounds)
+  // Gentle mouse parallax (6-10px) for portrait and floating glass chips around hero portrait
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const chipParallaxX1 = useSpring(useTransform(mouseX, [-1, 1], [-8, 8]), { stiffness: 140, damping: 24 });
-  const chipParallaxY1 = useSpring(useTransform(mouseY, [-1, 1], [-6, 6]), { stiffness: 140, damping: 24 });
-  const chipParallaxX2 = useSpring(useTransform(mouseX, [-1, 1], [8, -8]), { stiffness: 140, damping: 24 });
-  const chipParallaxY2 = useSpring(useTransform(mouseY, [-1, 1], [7, -7]), { stiffness: 140, damping: 24 });
-  const chipParallaxX3 = useSpring(useTransform(mouseX, [-1, 1], [-7, 7]), { stiffness: 140, damping: 24 });
-  const chipParallaxY3 = useSpring(useTransform(mouseY, [-1, 1], [8, -8]), { stiffness: 140, damping: 24 });
+  const portraitParallaxX = useSpring(useTransform(mouseX, [-1, 1], [-6, 6]), { stiffness: 120, damping: 24 });
+  const portraitParallaxY = useSpring(useTransform(mouseY, [-1, 1], [-6, 6]), { stiffness: 120, damping: 24 });
+  const chipParallaxX1 = useSpring(useTransform(mouseX, [-1, 1], [-9, 9]), { stiffness: 130, damping: 24 });
+  const chipParallaxY1 = useSpring(useTransform(mouseY, [-1, 1], [-7, 7]), { stiffness: 130, damping: 24 });
+  const chipParallaxX2 = useSpring(useTransform(mouseX, [-1, 1], [9, -9]), { stiffness: 130, damping: 24 });
+  const chipParallaxY2 = useSpring(useTransform(mouseY, [-1, 1], [8, -8]), { stiffness: 130, damping: 24 });
+  const chipParallaxX3 = useSpring(useTransform(mouseX, [-1, 1], [-8, 8]), { stiffness: 130, damping: 24 });
+  const chipParallaxY3 = useSpring(useTransform(mouseY, [-1, 1], [9, -9]), { stiffness: 130, damping: 24 });
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 768px)');
-    const updateMatch = () => setIsDesktop(media.matches);
+    const pointerMedia = window.matchMedia('(pointer: fine) and (hover: hover) and (min-width: 1024px)');
+    const updateMatch = () => {
+      setIsDesktop(media.matches);
+      setCanPointerEffects(pointerMedia.matches);
+    };
     updateMatch();
     media.addEventListener('change', updateMatch);
-    return () => media.removeEventListener('change', updateMatch);
+    pointerMedia.addEventListener('change', updateMatch);
+    return () => {
+      media.removeEventListener('change', updateMatch);
+      pointerMedia.removeEventListener('change', updateMatch);
+    };
   }, []);
 
   useEffect(() => {
@@ -110,7 +126,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
   }, [shouldReduceMotion, showIntroOverlay, isDesktop]);
 
   const handleHeroMouseMove = (e: MouseEvent<HTMLElement>) => {
-    if (shouldReduceMotion || !isDesktop) return;
+    if (shouldReduceMotion || !canPointerEffects) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
@@ -132,6 +148,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
 
   const baseDelay = heroRevealed && !hasPlayedIntroSequence ? 0.18 : 0.06;
   const skipHeavyMotion = Boolean(shouldReduceMotion) || !isDesktop;
+  const skipPointerMotion = Boolean(shouldReduceMotion) || !canPointerEffects;
 
   const highlights = [
     {
@@ -319,7 +336,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
                     className="btn-champagne rounded-full px-7 sm:px-8 py-3.5 text-xs uppercase tracking-[0.16em] font-bold cursor-pointer whitespace-nowrap min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-midnight group"
                   >
                     <span>Explore My Work</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1.5" />
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5" />
                   </button>
                 </div>
               </Magnetic>
@@ -332,7 +349,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
                   className="btn-editorial-outline rounded-full px-6 sm:px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-semibold cursor-pointer whitespace-nowrap min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold group"
                 >
                   <span>Let&apos;s Connect</span>
-                  <ArrowRight className="h-3.5 w-3.5 opacity-75 transition-transform duration-200 group-hover:translate-x-1" />
+                  <ArrowRight className="h-3.5 w-3.5 opacity-75 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5" />
                 </button>
               </Magnetic>
             </motion.div>
@@ -404,91 +421,107 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
                 className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(167,139,250,0.34)_0%,rgba(249,197,216,0.22)_46%,transparent_72%)] blur-2xl"
               />
 
-              {/* Thin Glowing Gradient Arch Border + Soft Colored Shadow */}
+              {/* Thin Glowing Gradient Arch Border + Soft Colored Shadow (subtle mouse + idle float) */}
               <motion.div
-                animate={skipHeavyMotion ? undefined : { y: [-5, 5, -5] }}
-                transition={
-                  skipHeavyMotion
-                    ? undefined
-                    : { duration: 7, repeat: Infinity, ease: 'easeInOut' }
-                }
-                className="relative w-[260px] h-[340px] sm:w-[305px] sm:h-[398px] rounded-t-[168px] rounded-b-[32px] p-[1.5px] bg-gradient-to-b from-[#F9C5D8]/85 via-[#A78BFA]/75 to-[#7DD3FC]/45 shadow-[0_32px_72px_-12px_rgba(167,139,250,0.45),0_18px_40px_-10px_rgba(249,197,216,0.24)]"
+                style={skipPointerMotion ? undefined : { x: portraitParallaxX, y: portraitParallaxY }}
               >
-                {/* Inner Arch Canvas: Rich Violet-to-Rose Gradient + Soft Top Glow + Multiply Photo Blend */}
-                <div className="relative w-full h-full rounded-t-[166px] rounded-b-[30px] overflow-hidden bg-gradient-to-b from-[#7C5CFC] via-[#A97DF7] to-[#F4B5D0]">
-                  {/* Soft Luminous Top Glow Behind Head */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_58%_at_50%_14%,rgba(247,244,255,0.52)_0%,rgba(249,197,216,0.25)_48%,transparent_78%)]"
-                  />
+                <motion.div
+                  animate={skipHeavyMotion ? undefined : { y: [-5, 5, -5] }}
+                  transition={
+                    skipHeavyMotion
+                      ? undefined
+                      : { duration: 7, repeat: Infinity, ease: 'easeInOut' }
+                  }
+                  className="relative w-[260px] h-[340px] sm:w-[305px] sm:h-[398px] rounded-t-[168px] rounded-b-[32px] p-[1.5px] bg-gradient-to-b from-[#F9C5D8]/85 via-[#A78BFA]/75 to-[#7DD3FC]/45 shadow-[0_32px_72px_-12px_rgba(167,139,250,0.45),0_18px_40px_-10px_rgba(249,197,216,0.24)]"
+                >
+                  {/* Inner Arch Canvas: Keep clean dark surface, natural lighting, and center-top framing */}
+                  <div className="relative w-full h-full rounded-t-[166px] rounded-b-[30px] overflow-hidden bg-navy-card">
+                    {!avatarFailed ? (
+                      <img
+                        src={PROFILE.avatarUrl}
+                        alt={`${PROFILE.name} portrait`}
+                        referrerPolicy="no-referrer"
+                        loading="eager"
+                        decoding="async"
+                        className="relative z-10 w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03]"
+                        onError={() => setAvatarFailed(true)}
+                      />
+                    ) : (
+                      <div className="relative z-10 w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-navy-card via-midnight-secondary to-midnight text-champagne">
+                        <span className="font-serif italic text-5xl tracking-tight">FA</span>
+                        <span className="font-sans text-[13px] tracking-normal text-muted mt-2">
+                          Feeza Afzal
+                        </span>
+                      </div>
+                    )}
 
-                  {!avatarFailed ? (
-                    <img
-                      src={PROFILE.avatarUrl}
-                      alt={PROFILE.name}
-                      referrerPolicy="no-referrer"
-                      loading="eager"
-                      decoding="async"
-                      className="relative z-10 w-full h-full object-cover object-[50%_18%] mix-blend-multiply transition-transform duration-700 hover:scale-[1.03]"
-                      onError={() => setAvatarFailed(true)}
+                    {/* Gentle Bottom Vignette into #07060E Ink Background */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#07060E]/85 via-[#07060E]/25 via-22% to-transparent"
                     />
-                  ) : (
-                    <div className="relative z-10 w-full h-full flex flex-col items-center justify-center text-midnight">
-                      <span className="font-serif italic text-5xl tracking-tight">FA</span>
-                      <span className="font-sans text-[13px] tracking-normal text-midnight/80 mt-2">
-                        Feeza Afzal
-                      </span>
-                    </div>
-                  )}
 
-                  {/* Smooth Dark Bottom Fade into #07060E Ink Background */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#07060E] via-[#07060E]/55 via-28% to-transparent"
-                  />
-
-                  {/* Subtle Specular Inner Highlight Along Arch Rim */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-30 rounded-t-[166px] rounded-b-[30px] shadow-[inset_0_1px_1px_rgba(247,244,255,0.32)]"
-                  />
-                </div>
+                    {/* Subtle Specular Inner Highlight Along Arch Rim */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-30 rounded-t-[166px] rounded-b-[30px] shadow-[inset_0_1px_1px_rgba(247,244,255,0.28)]"
+                    />
+                  </div>
+                </motion.div>
               </motion.div>
 
-              {/* Floating Glass Chip 1: Graphic Design (positioned cleanly inside safe container bounds) */}
+              {/* Floating Glass Chip 1: Graphic Design (mouse parallax + gentle idle float) */}
               <motion.div
                 aria-hidden="true"
-                style={skipHeavyMotion ? undefined : { x: chipParallaxX1, y: chipParallaxY1 }}
-                className="hidden sm:flex absolute top-8 left-2 sm:left-3 z-30 items-center gap-2 px-3.5 py-2 rounded-full bg-navy-card/80 backdrop-blur-xl border border-ivory/20 shadow-[0_12px_30px_-8px_rgba(3,2,10,0.85),inset_0_1px_0_rgba(247,244,255,0.18)]"
+                style={skipPointerMotion ? undefined : { x: chipParallaxX1, y: chipParallaxY1 }}
+                className="hidden sm:block absolute top-8 left-2 sm:left-3 z-30"
               >
-                <Palette className="h-3.5 w-3.5 text-champagne shrink-0" />
-                <span className="font-sans text-[13px] tracking-normal text-ivory font-medium whitespace-nowrap">
-                  Graphic design
-                </span>
+                <motion.div
+                  animate={skipHeavyMotion ? undefined : { y: [-3, 3, -3] }}
+                  transition={skipHeavyMotion ? undefined : { duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-navy-card/80 backdrop-blur-xl border border-ivory/20 shadow-[0_12px_30px_-8px_rgba(3,2,10,0.85),inset_0_1px_0_rgba(247,244,255,0.18)]"
+                >
+                  <Palette className="h-3.5 w-3.5 text-champagne shrink-0" />
+                  <span className="font-sans text-[13px] tracking-normal text-ivory font-medium whitespace-nowrap">
+                    Graphic design
+                  </span>
+                </motion.div>
               </motion.div>
 
-              {/* Floating Glass Chip 2: Web Developer (safely inside right margin, never clipped) */}
+              {/* Floating Glass Chip 2: Web Developer (mouse parallax + gentle idle float) */}
               <motion.div
                 aria-hidden="true"
-                style={skipHeavyMotion ? undefined : { x: chipParallaxX2, y: chipParallaxY2 }}
-                className="hidden sm:flex absolute top-[44%] right-2 sm:right-3 -translate-y-1/2 z-30 items-center gap-2 px-3.5 py-2 rounded-full bg-navy-card/80 backdrop-blur-xl border border-ivory/20 shadow-[0_12px_30px_-8px_rgba(3,2,10,0.85),inset_0_1px_0_rgba(247,244,255,0.18)]"
+                style={skipPointerMotion ? undefined : { x: chipParallaxX2, y: chipParallaxY2 }}
+                className="hidden sm:block absolute top-[44%] right-2 sm:right-3 -translate-y-1/2 z-30"
               >
-                <Code className="h-3.5 w-3.5 text-lavender shrink-0" />
-                <span className="font-sans text-[13px] tracking-normal text-ivory font-medium whitespace-nowrap">
-                  Web developer
-                </span>
+                <motion.div
+                  animate={skipHeavyMotion ? undefined : { y: [3, -3, 3] }}
+                  transition={skipHeavyMotion ? undefined : { duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-navy-card/80 backdrop-blur-xl border border-ivory/20 shadow-[0_12px_30px_-8px_rgba(3,2,10,0.85),inset_0_1px_0_rgba(247,244,255,0.18)]"
+                >
+                  <Code className="h-3.5 w-3.5 text-lavender shrink-0" />
+                  <span className="font-sans text-[13px] tracking-normal text-ivory font-medium whitespace-nowrap">
+                    Web developer
+                  </span>
+                </motion.div>
               </motion.div>
 
-              {/* Floating Glass Chip 3: Content Writer (positioned cleanly at lower left) */}
+              {/* Floating Glass Chip 3: Content Writer (mouse parallax + gentle idle float) */}
               <motion.div
                 aria-hidden="true"
-                style={skipHeavyMotion ? undefined : { x: chipParallaxX3, y: chipParallaxY3 }}
-                className="hidden sm:flex absolute bottom-8 left-4 sm:left-6 z-30 items-center gap-2 px-3.5 py-2 rounded-full bg-navy-card/80 backdrop-blur-xl border border-ivory/20 shadow-[0_12px_30px_-8px_rgba(3,2,10,0.85),inset_0_1px_0_rgba(247,244,255,0.18)]"
+                style={skipPointerMotion ? undefined : { x: chipParallaxX3, y: chipParallaxY3 }}
+                className="hidden sm:block absolute bottom-8 left-4 sm:left-6 z-30"
               >
-                <PenTool className="h-3.5 w-3.5 text-gold shrink-0" />
-                <span className="font-sans text-[13px] tracking-normal text-ivory font-medium whitespace-nowrap">
-                  Content writer
-                </span>
+                <motion.div
+                  animate={skipHeavyMotion ? undefined : { y: [-2.5, 3.5, -2.5] }}
+                  transition={skipHeavyMotion ? undefined : { duration: 5.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-navy-card/80 backdrop-blur-xl border border-ivory/20 shadow-[0_12px_30px_-8px_rgba(3,2,10,0.85),inset_0_1px_0_rgba(247,244,255,0.18)]"
+                >
+                  <PenTool className="h-3.5 w-3.5 text-gold shrink-0" />
+                  <span className="font-sans text-[13px] tracking-normal text-ivory font-medium whitespace-nowrap">
+                    Content writer
+                  </span>
+                </motion.div>
               </motion.div>
             </div>
 
@@ -530,7 +563,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
         </motion.div>
       </motion.section>
 
-      <div className="divider-glow" aria-hidden="true" />
+      <SectionDivider />
 
       {/* Compact Client-Focused Summary Box: What I Can Help You With */}
       <motion.section
@@ -539,18 +572,21 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
         initial={shouldReduceMotion ? false : 'hidden'}
         whileInView="visible"
         viewport={viewportConfig}
-        className="editorial-surface rounded-2xl p-6 md:p-8 space-y-6 text-left"
+        className="editorial-surface card-light-sweep rounded-2xl p-6 md:p-8 space-y-6 text-left"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-ivory/10 pb-4">
           <div className="space-y-1">
             <p className="font-sans text-sm tracking-normal text-lavender font-medium">
               Quick client guide
             </p>
-            <h2 className="font-serif font-light text-2xl md:text-3xl text-ivory tracking-[-0.02em]">
-              What I Can Help You With
-            </h2>
+            <SplitTextReveal
+              as="h2"
+              inView
+              className="font-serif font-light text-2xl md:text-3xl text-ivory tracking-[-0.02em]"
+              segments={[{ text: 'What I Can Help You With' }]}
+            />
           </div>
-          <span className="font-sans text-[13px] tracking-normal text-champagne bg-midnight/70 px-3.5 py-1 rounded-full border border-ivory/15 self-start sm:self-auto">
+          <span className="skill-tag font-sans text-[13px] tracking-normal text-champagne bg-midnight/70 px-3.5 py-1 rounded-full border border-ivory/15 self-start sm:self-auto">
             At a glance
           </span>
         </div>
@@ -565,11 +601,11 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
           {/* Web Development */}
           <motion.div
             variants={fadeUp}
-            className="p-5 rounded-xl bg-midnight/55 backdrop-blur-md border border-ivory/10 hover:border-gold/40 transition-colors space-y-2 group"
+            className="p-5 rounded-xl bg-midnight/55 backdrop-blur-md border border-ivory/10 hover:border-champagne/40 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] space-y-2 group"
           >
             <div className="flex items-center space-x-2 text-gold">
               <Code className="h-4 w-4 text-gold" />
-              <h3 className="text-sm font-sans font-semibold tracking-normal text-gold group-hover:text-champagne transition-colors">
+              <h3 className="text-sm font-sans font-semibold tracking-normal text-gold group-hover:text-champagne transition-colors duration-300">
                 Web Development
               </h3>
             </div>
@@ -581,11 +617,11 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
           {/* Graphic Design */}
           <motion.div
             variants={fadeUp}
-            className="p-5 rounded-xl bg-midnight/55 backdrop-blur-md border border-ivory/10 hover:border-gold/40 transition-colors space-y-2 group"
+            className="p-5 rounded-xl bg-midnight/55 backdrop-blur-md border border-ivory/10 hover:border-champagne/40 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] space-y-2 group"
           >
             <div className="flex items-center space-x-2 text-gold">
               <Palette className="h-4 w-4 text-gold" />
-              <h3 className="text-sm font-sans font-semibold tracking-normal text-gold group-hover:text-champagne transition-colors">
+              <h3 className="text-sm font-sans font-semibold tracking-normal text-gold group-hover:text-champagne transition-colors duration-300">
                 Graphic Design
               </h3>
             </div>
@@ -597,11 +633,11 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
           {/* Content */}
           <motion.div
             variants={fadeUp}
-            className="p-5 rounded-xl bg-midnight/55 backdrop-blur-md border border-ivory/10 hover:border-gold/40 transition-colors space-y-2 group"
+            className="p-5 rounded-xl bg-midnight/55 backdrop-blur-md border border-ivory/10 hover:border-champagne/40 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] space-y-2 group"
           >
             <div className="flex items-center space-x-2 text-gold">
               <PenTool className="h-4 w-4 text-gold" />
-              <h3 className="text-sm font-sans font-semibold tracking-normal text-gold group-hover:text-champagne transition-colors">
+              <h3 className="text-sm font-sans font-semibold tracking-normal text-gold group-hover:text-champagne transition-colors duration-300">
                 Content
               </h3>
             </div>
@@ -641,7 +677,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
             <button
               type="button"
               key={index}
-              className="p-6 sm:p-8 lg:p-10 w-full flex flex-col justify-between hover:bg-midnight/40 transition-all duration-300 text-left min-h-[280px] sm:min-h-[300px] group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-inset"
+              className="p-6 sm:p-8 lg:p-10 w-full flex flex-col justify-between hover:bg-midnight/40 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] text-left min-h-[280px] sm:min-h-[300px] group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-inset"
               onClick={onViewWork}
             >
               <div className="space-y-6 w-full">
@@ -649,7 +685,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
                   <span className="text-[13px] font-sans text-gold/75 font-semibold">
                     {item.num}
                   </span>
-                  <span className="text-[13px] font-sans tracking-normal text-champagne font-medium bg-midnight/60 rounded-full border border-ivory/15 px-3 py-0.5">
+                  <span className="skill-tag text-[13px] font-sans tracking-normal text-champagne font-medium bg-midnight/60 rounded-full border border-ivory/15 px-3 py-0.5">
                     {item.tag}
                   </span>
                 </div>
@@ -657,7 +693,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
                   <p className="text-[13px] font-sans tracking-normal text-muted font-medium">
                     {item.category}
                   </p>
-                  <h3 className="font-serif italic text-2xl text-ivory group-hover:text-champagne transition-colors">
+                  <h3 className="font-serif italic text-2xl text-ivory group-hover:text-champagne transition-colors duration-300">
                     {item.title}
                   </h3>
                 </div>
@@ -666,9 +702,9 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
                 </p>
               </div>
               <div className="pt-8">
-                <span className="text-[13px] font-sans font-semibold tracking-normal text-gold group-hover:text-champagne transition-colors inline-flex items-center gap-1.5">
+                <span className="link-underline-sweep text-[13px] font-sans font-semibold tracking-normal text-gold group-hover:text-champagne transition-colors duration-300 gap-1.5">
                   <span>Explore work</span>
-                  <span className="transform group-hover:translate-x-1.5 transition-transform" aria-hidden="true">
+                  <span className="transform group-hover:translate-x-1.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" aria-hidden="true">
                     &rarr;
                   </span>
                 </span>
@@ -678,7 +714,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
         </div>
       </motion.section>
 
-      <div className="divider-glow" aria-hidden="true" />
+      <SectionDivider />
 
       {/* Full Width Elegant Quote Section */}
       <motion.section
@@ -686,7 +722,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
         initial={shouldReduceMotion ? false : 'hidden'}
         whileInView="visible"
         viewport={viewportConfig}
-        className="editorial-surface rounded-2xl py-14 sm:py-16 text-center relative overflow-hidden"
+        className="editorial-surface card-light-sweep rounded-2xl py-14 sm:py-16 text-center relative overflow-hidden"
       >
         <div className="max-w-[62ch] mx-auto space-y-6 px-6">
           <span className="font-sans text-sm font-medium tracking-normal text-lavender">

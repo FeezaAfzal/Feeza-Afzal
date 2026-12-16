@@ -4,7 +4,7 @@ export const PROFILE = {
   name: "Feeza Afzal",
   title: "Graphic Designer, Web Developer & Content Writer",
   subTitle: "Computer Science Undergraduate at Government College Women University Sialkot",
-  avatarUrl: "https://tinyurl.com/ynpmd75e",
+  avatarUrl: "https://plain-eeur-prod-public.komododecks.com/202612/13/dOZVA5uqBDWZuDDkXpfH/image.jpg",
   email: "pixelperfecter1234@gmail.com",
   linkedin: "https://www.linkedin.com/in/feeza-afzal-72482b395",
   instagram: "https://www.instagram.com/feeza.afzal?igsh=YXVyZW5icHU2Zjcx",

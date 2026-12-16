@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
+import { EDITORIAL_EASE } from '../../lib/motion';
 
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], input, textarea, select, label, [data-cursor="interactive"]';
+
+type CursorMode = 'default' | 'interactive' | 'view' | 'open';
 
 export default function CustomCursor() {
   const shouldReduceMotion = useReducedMotion();
   const [enabled, setEnabled] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const [cursorMode, setCursorMode] = useState<'default' | 'interactive' | 'view'>('default');
+  const [cursorMode, setCursorMode] = useState<CursorMode>('default');
   const [isPressed, setIsPressed] = useState(false);
 
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
 
-  const smoothX = useSpring(cursorX, { stiffness: 450, damping: 34, mass: 0.4 });
-  const smoothY = useSpring(cursorY, { stiffness: 450, damping: 34, mass: 0.4 });
+  const smoothX = useSpring(cursorX, { stiffness: 320, damping: 34, mass: 0.45 });
+  const smoothY = useSpring(cursorY, { stiffness: 320, damping: 34, mass: 0.45 });
 
   useEffect(() => {
     if (shouldReduceMotion || typeof window === 'undefined') {
@@ -50,8 +53,16 @@ export default function CustomCursor() {
       setIsVisible(true);
 
       const target = e.target as HTMLElement | null;
-      if (target?.closest('[data-cursor="view"]')) {
+      if (target?.closest('[data-cursor="suppress"]')) {
+        if (target.closest(INTERACTIVE_SELECTOR)) {
+          setCursorMode('interactive');
+        } else {
+          setCursorMode('default');
+        }
+      } else if (target?.closest('[data-cursor="view"]')) {
         setCursorMode('view');
+      } else if (target?.closest('[data-cursor="open"]')) {
+        setCursorMode('open');
       } else if (target?.closest(INTERACTIVE_SELECTOR)) {
         setCursorMode('interactive');
       } else {
@@ -89,13 +100,12 @@ export default function CustomCursor() {
 
   if (!enabled) return null;
 
-  const scale = isPressed
+  const isLabelMode = cursorMode === 'view' || cursorMode === 'open';
+  const dotScale = isPressed
     ? 0.85
-    : cursorMode === 'view'
-      ? 2.25
-      : cursorMode === 'interactive'
-        ? 1.55
-        : 1;
+    : cursorMode === 'interactive'
+      ? 1.4
+      : 1;
 
   return (
     <div
@@ -109,33 +119,44 @@ export default function CustomCursor() {
           translateX: '-50%',
           translateY: '-50%',
         }}
-        animate={{
-          opacity: isVisible ? 1 : 0,
-          scale,
-        }}
-        transition={{
-          opacity: { duration: 0.18 },
-          scale: { type: 'spring', stiffness: 360, damping: 26 },
-        }}
-        className={`h-7 w-7 rounded-full border transition-colors duration-200 flex items-center justify-center ${
-          cursorMode === 'view'
-            ? 'border-champagne/90 bg-midnight/85 backdrop-blur-md shadow-[0_0_24px_rgba(167,139,250,0.45)]'
-            : cursorMode === 'interactive'
-              ? 'border-champagne bg-gold/12 shadow-[0_0_18px_rgba(167,139,250,0.34)]'
-              : 'border-gold/55 bg-transparent'
-        }`}
+        animate={{ opacity: isVisible ? 1 : 0 }}
+        transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+        className="relative flex items-center justify-center"
       >
-        {cursorMode === 'view' ? (
-          <span className="font-mono text-[4.5px] font-bold uppercase tracking-[0.18em] text-ivory">
-            View
-          </span>
-        ) : (
+        {/* Minimal Default / Interactive Ring */}
+        <motion.div
+          animate={{
+            opacity: isLabelMode ? 0 : 1,
+            scale: isLabelMode ? 0.6 : dotScale,
+          }}
+          transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+          className={`h-7 w-7 rounded-full border transition-colors duration-300 flex items-center justify-center ${
+            cursorMode === 'interactive'
+              ? 'border-champagne/85 bg-gold/10 shadow-[0_0_14px_rgba(167,139,250,0.28)]'
+              : 'border-gold/50 bg-transparent'
+          }`}
+        >
           <span
-            className={`h-1 w-1 rounded-full transition-colors duration-200 ${
+            className={`h-1 w-1 rounded-full transition-colors duration-300 ${
               cursorMode === 'interactive' ? 'bg-champagne' : 'bg-gold/75'
             }`}
           />
-        )}
+        </motion.div>
+
+        {/* Refined 56px Semi-Transparent Dark View / Open Bubble */}
+        <motion.div
+          initial={false}
+          animate={{
+            opacity: isLabelMode ? 1 : 0,
+            scale: isLabelMode ? (isPressed ? 0.92 : 1) : 0.72,
+          }}
+          transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+          className="absolute h-14 w-14 rounded-full bg-[#07060E]/75 backdrop-blur-md border border-ivory/25 shadow-[0_10px_28px_rgba(3,2,10,0.6)] flex items-center justify-center"
+        >
+          <span className="font-sans text-[11px] font-medium tracking-[0.04em] text-ivory">
+            {cursorMode === 'open' ? 'Open' : 'View'}
+          </span>
+        </motion.div>
       </motion.div>
     </div>
   );

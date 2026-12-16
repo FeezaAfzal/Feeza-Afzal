@@ -1,5 +1,5 @@
 import { useState, useMemo, ReactNode } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
 import {
   Award,
   Cpu,
@@ -13,15 +13,12 @@ import {
   Building2,
   CheckCircle2,
   Eye,
+  ArrowUpRight,
 } from 'lucide-react';
 import { CERTIFICATIONS } from '../data';
 import { CertificationCategory, Certification } from '../types';
 import CertificateModal from './CertificateModal';
-import {
-  EDITORIAL_EASE,
-  fadeUp,
-  staggerContainer,
-} from '../lib/motion';
+import { EDITORIAL_EASE } from '../lib/motion';
 import SplitTextReveal from './ui/SplitTextReveal';
 
 export default function CertificatesSection() {
@@ -114,7 +111,8 @@ export default function CertificatesSection() {
   };
 
   return (
-    <div className="space-y-12 md:space-y-14 pb-16 text-left">
+    <LayoutGroup id="certificates-gallery-layout">
+      <div className="space-y-12 md:space-y-14 pb-16 text-left">
       {/* Editorial Exhibition Header */}
       <motion.header
         initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
@@ -167,7 +165,7 @@ export default function CertificatesSection() {
                   id={`cert-filter-${cat.id}`}
                   onClick={() => setSelectedCategory(cat.id)}
                   aria-pressed={isActive}
-                  className={`relative isolate inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 min-h-[40px] rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold ${
+                  className={`relative isolate inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 min-h-[40px] rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors duration-300 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold ${
                     isActive
                       ? 'text-midnight font-bold'
                       : 'bg-navy-card/65 backdrop-blur-md text-muted border border-ivory/15 hover:border-champagne/40 hover:text-ivory'
@@ -176,7 +174,7 @@ export default function CertificatesSection() {
                   {isActive && (
                     <motion.span
                       layoutId="cert-active-filter"
-                      transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+                      transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
                       className="absolute inset-0 rounded-full bg-gradient-to-r from-gold to-champagne z-0 shadow-[0_6px_20px_-6px_rgba(167,139,250,0.45)]"
                     />
                   )}
@@ -236,7 +234,7 @@ export default function CertificatesSection() {
                 setSelectedCategory('all');
                 setSearchQuery('');
               }}
-              className="text-gold hover:text-champagne hover:underline text-[11px] font-sans uppercase tracking-[0.16em] cursor-pointer"
+              className="link-underline-sweep text-gold hover:text-champagne text-[11px] font-sans uppercase tracking-[0.16em] cursor-pointer transition-colors duration-300"
             >
               Reset Filters
             </button>
@@ -271,24 +269,46 @@ export default function CertificatesSection() {
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedCategory}
-            variants={staggerContainer}
-            initial={shouldReduceMotion ? false : 'hidden'}
-            animate="visible"
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, transition: { duration: 0.3, ease: EDITORIAL_EASE } }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
           >
             {filteredCertifications.map((cert, index) => {
               const imgFailed = failedImages[cert.id];
               return (
-                <motion.div key={cert.id} variants={fadeUp} className="h-full">
+                <motion.div
+                  key={cert.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{
+                    duration: 0.56,
+                    delay: (index % 3) * 0.07,
+                    ease: EDITORIAL_EASE,
+                  }}
+                  className="h-full"
+                >
                   <button
                     type="button"
+                    data-cursor="open"
                     onClick={() => setSelectedCert(cert)}
                     title={`Inspect ${cert.name}`}
-                    className="group w-full h-full editorial-surface rounded-2xl flex flex-col justify-between text-left cursor-pointer overflow-hidden hover:-translate-y-1 transition-transform duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    className="group relative w-full h-full editorial-surface card-light-sweep rounded-2xl flex flex-col justify-between text-left cursor-pointer overflow-hidden hover:-translate-y-1 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
-                    {/* Top Exhibition Image Frame */}
+                    {/* Thin Violet-to-Rose Gradient Border on Hover */}
+                    <div
+                      aria-hidden="true"
+                      className="card-border-glow pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-30"
+                    />
+
+                    {/* Top Exhibition Image Frame (shared layout expand) */}
                     <div className="w-full">
-                      <div className="relative aspect-[16/10] w-full bg-midnight border-b border-ivory/10 overflow-hidden p-3 flex items-center justify-center">
+                      <motion.div
+                        layoutId={shouldReduceMotion ? undefined : `cert-preview-${cert.id}`}
+                        transition={{ duration: 0.48, ease: EDITORIAL_EASE }}
+                        className="relative aspect-[16/10] w-full bg-midnight border-b border-ivory/10 overflow-hidden p-3 flex items-center justify-center"
+                      >
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-2 rounded-xl border border-ivory/10 z-10 group-hover:border-champagne/40 transition-colors duration-300"
@@ -302,7 +322,7 @@ export default function CertificatesSection() {
                             loading={index < 3 ? 'eager' : 'lazy'}
                             decoding="async"
                             onError={() => markImageFailed(cert.id)}
-                            className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                            className="w-full h-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                           />
                         ) : (
                           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-navy-card to-midnight-secondary text-gold/60 gap-2">
@@ -314,13 +334,13 @@ export default function CertificatesSection() {
                         )}
 
                         {/* Subtle hover dark veil + inspect prompt */}
-                        <div className="absolute inset-0 z-20 bg-midnight/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                          <span className="inline-flex items-center gap-2 bg-midnight/90 border border-gold/45 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-champagne shadow-lg">
+                        <div className="absolute inset-0 z-20 bg-midnight/45 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center justify-center">
+                          <span className="inline-flex items-center gap-2 rounded-full bg-midnight/90 border border-champagne/45 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-champagne shadow-lg">
                             <Eye className="h-3.5 w-3.5 text-gold" />
                             <span>Inspect Artifact</span>
                           </span>
                         </div>
-                      </div>
+                      </motion.div>
 
                       {/* Card Body */}
                       <div className="p-6 space-y-3.5">
@@ -345,7 +365,7 @@ export default function CertificatesSection() {
 
                         {/* Title & Issuer */}
                         <div className="space-y-1.5">
-                          <h2 className="font-serif font-normal text-lg text-ivory leading-snug group-hover:text-champagne transition-colors">
+                          <h2 className="font-serif font-normal text-lg text-ivory leading-snug group-hover:text-champagne transition-colors duration-300">
                             {cert.name}
                           </h2>
                           <div className="flex items-center gap-1.5 text-muted text-[11px] font-medium uppercase tracking-[0.12em]">
@@ -364,12 +384,12 @@ export default function CertificatesSection() {
                     </div>
 
                     {/* Footer Action Strip */}
-                    <div className="w-full px-6 pb-5 pt-3 border-t border-gold/12 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-champagne group-hover:text-gold transition-colors">
+                    <div className="w-full px-6 pb-5 pt-3 border-t border-gold/12 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-champagne group-hover:text-gold transition-colors duration-300">
                       <span className="inline-flex items-center gap-1.5">
                         <CheckCircle2 className="h-3.5 w-3.5 text-gold" />
                         <span>Inspect Certificate</span>
                       </span>
-                      <Eye className="h-3.5 w-3.5 text-gold/75 group-hover:text-champagne transition-colors" />
+                      <ArrowUpRight className="h-3.5 w-3.5 text-champagne opacity-45 -translate-x-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" />
                     </div>
                   </button>
                 </motion.div>
@@ -383,7 +403,9 @@ export default function CertificatesSection() {
       <CertificateModal
         cert={selectedCert}
         onClose={() => setSelectedCert(null)}
+        enableSharedLayout
       />
-    </div>
+      </div>
+    </LayoutGroup>
   );
 }

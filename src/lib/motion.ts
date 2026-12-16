@@ -1,33 +1,33 @@
 import type { Transition, Variants } from 'motion/react';
 
-export const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const editorialTransition: Transition = {
-  duration: 0.48,
+  duration: 0.56,
   ease: EDITORIAL_EASE,
 };
 
 export const fastTransition: Transition = {
-  duration: 0.2,
+  duration: 0.32,
   ease: EDITORIAL_EASE,
 };
 
 export const viewportConfig = {
   once: true,
-  amount: 0.15 as const,
+  amount: 0.12 as const,
 };
 
 /* ==========================================================================
-   Core Reusable Motion Foundation Variants
+   Core Reusable Motion Foundation Variants (transform & opacity only)
    ========================================================================== */
 
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 18 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.52,
+      duration: 0.56,
       ease: EDITORIAL_EASE,
     },
   },
@@ -38,7 +38,7 @@ export const fadeIn: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      duration: 0.42,
+      duration: 0.45,
       ease: EDITORIAL_EASE,
     },
   },
@@ -49,7 +49,7 @@ export const staggerContainer: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.08,
+      staggerChildren: 0.07,
       delayChildren: 0.04,
     },
   },
@@ -61,14 +61,14 @@ export const textReveal: Variants = {
     opacity: 1,
     y: '0%',
     transition: {
-      duration: 0.6,
+      duration: 0.62,
       ease: EDITORIAL_EASE,
     },
   },
 };
 
 export const imageReveal: Variants = {
-  hidden: { opacity: 0, scale: 1.05 },
+  hidden: { opacity: 0, scale: 1.04 },
   visible: {
     opacity: 1,
     scale: 1,
@@ -80,12 +80,12 @@ export const imageReveal: Variants = {
 };
 
 export const scaleIn: Variants = {
-  hidden: { opacity: 0, scale: 0.94 },
+  hidden: { opacity: 0, scale: 0.96 },
   visible: {
     opacity: 1,
     scale: 1,
     transition: {
-      duration: 0.4,
+      duration: 0.44,
       ease: EDITORIAL_EASE,
     },
   },
@@ -94,37 +94,33 @@ export const scaleIn: Variants = {
 export const clipReveal: Variants = {
   hidden: {
     opacity: 0,
-    clipPath: 'inset(10% 0% 0% 0%)',
-    y: 14,
+    y: 18,
   },
   visible: {
     opacity: 1,
-    clipPath: 'inset(0% 0% 0% 0%)',
     y: 0,
     transition: {
-      duration: 0.65,
+      duration: 0.6,
       ease: EDITORIAL_EASE,
     },
   },
 };
 
 export const pageTransition: Variants = {
-  initial: { opacity: 0, clipPath: 'inset(0% 0% 4% 0%)', y: 12 },
+  initial: { opacity: 0, y: 14 },
   animate: {
     opacity: 1,
-    clipPath: 'inset(0% 0% 0% 0%)',
     y: 0,
     transition: {
-      duration: 0.44,
+      duration: 0.46,
       ease: EDITORIAL_EASE,
     },
   },
   exit: {
     opacity: 0,
-    clipPath: 'inset(4% 0% 0% 0%)',
     y: -10,
     transition: {
-      duration: 0.24,
+      duration: 0.3,
       ease: EDITORIAL_EASE,
     },
   },
@@ -155,11 +151,11 @@ export const modalBackdropVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.2, ease: 'easeOut' },
+    transition: { duration: 0.34, ease: EDITORIAL_EASE },
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.18, ease: 'easeIn' },
+    transition: { duration: 0.3, ease: EDITORIAL_EASE },
   },
 };
 
@@ -170,7 +166,7 @@ export const modalPanelVariants: Variants = {
     scale: 1,
     y: 0,
     transition: {
-      duration: 0.34,
+      duration: 0.42,
       ease: EDITORIAL_EASE,
     },
   },
@@ -179,7 +175,7 @@ export const modalPanelVariants: Variants = {
     scale: 0.97,
     y: 10,
     transition: {
-      duration: 0.2,
+      duration: 0.3,
       ease: EDITORIAL_EASE,
     },
   },
@@ -191,7 +187,7 @@ export const mobileDrawerVariants: Variants = {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.24,
+      duration: 0.34,
       ease: EDITORIAL_EASE,
     },
   },
@@ -199,7 +195,7 @@ export const mobileDrawerVariants: Variants = {
     opacity: 0,
     y: -8,
     transition: {
-      duration: 0.18,
+      duration: 0.3,
       ease: EDITORIAL_EASE,
     },
   },

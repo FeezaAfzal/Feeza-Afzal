@@ -5,7 +5,7 @@ import {
   Award,
   CheckCircle2,
   ExternalLink,
-  Eye,
+  ArrowUpRight,
   Code,
   Palette,
   PenTool,
@@ -25,6 +25,8 @@ import {
 } from '../lib/motion';
 import SplitTextReveal from './ui/SplitTextReveal';
 import AnimatedCounter from './ui/AnimatedCounter';
+import SectionDivider from './ui/SectionDivider';
+import Magnetic from './ui/Magnetic';
 
 interface AboutSectionProps {
   onNavigateToCertificates?: () => void;
@@ -101,7 +103,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
         {/* Bio Manifesto Tile (7 cols) */}
         <motion.div
           variants={clipReveal}
-          className="md:col-span-7 editorial-surface rounded-2xl p-7 sm:p-9 flex flex-col justify-between text-left space-y-6"
+          className="md:col-span-7 editorial-surface card-light-sweep rounded-2xl p-7 sm:p-9 flex flex-col justify-between text-left space-y-6"
         >
           <div className="space-y-4">
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-lavender">
@@ -139,7 +141,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
         <motion.aside
           variants={clipReveal}
           aria-label="Profile quick details"
-          className="md:col-span-5 editorial-surface rounded-2xl p-7 sm:p-8 flex flex-col justify-between space-y-6 text-left"
+          className="md:col-span-5 editorial-surface card-light-sweep rounded-2xl p-7 sm:p-8 flex flex-col justify-between space-y-6 text-left"
         >
           <div className="flex items-center justify-between border-b border-ivory/10 pb-4">
             <h2 className="font-serif italic text-xl text-champagne">
@@ -160,10 +162,10 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
                 {!avatarFailed ? (
                   <img
                     src={PROFILE.avatarUrl}
-                    alt={PROFILE.name}
+                    alt={`${PROFILE.name} portrait`}
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarFailed(true)}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                    className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center font-serif italic text-2xl text-champagne">
@@ -206,7 +208,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
               <dd className="font-medium text-champagne break-all text-left sm:text-right">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
+                  className="link-underline-sweep hover:text-ivory transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
                 >
                   {PROFILE.email}
                 </a>
@@ -220,7 +222,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
               {['React', 'Tailwind', 'Express', 'C++'].map((tech) => (
                 <span
                   key={tech}
-                  className="px-2.5 py-1 rounded-full bg-ivory/5 border border-ivory/10"
+                  className="skill-tag px-2.5 py-1 rounded-full bg-ivory/5 border border-ivory/10"
                 >
                   {tech}
                 </span>
@@ -240,14 +242,14 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
             <motion.article
               key={disc.index}
               variants={fadeUp}
-              className={`${disc.span} editorial-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-between text-left space-y-5 group`}
+              className={`${disc.span} editorial-surface card-light-sweep rounded-2xl p-6 sm:p-7 flex flex-col justify-between text-left space-y-5 group`}
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs tabular-nums text-gold/75 font-semibold">
                     {disc.index}
                   </span>
-                  <div className="p-2.5 rounded-xl bg-midnight-secondary/80 border border-ivory/15 text-gold group-hover:border-champagne/50 group-hover:text-champagne transition-colors">
+                  <div className="p-2.5 rounded-xl bg-midnight-secondary/80 border border-ivory/15 text-gold group-hover:border-champagne/50 group-hover:text-champagne transition-colors duration-300">
                     <Icon className="h-4 w-4" />
                   </div>
                 </div>
@@ -255,7 +257,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
                   <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-lavender/90">
                     {disc.focus}
                   </p>
-                  <h2 className="font-serif text-xl sm:text-2xl text-ivory group-hover:text-champagne transition-colors">
+                  <h2 className="font-serif text-xl sm:text-2xl text-ivory group-hover:text-champagne transition-colors duration-300">
                     {disc.title}
                   </h2>
                 </div>
@@ -263,13 +265,13 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
                   {disc.summary}
                 </p>
               </div>
-              <div className="hairline-gradient w-full opacity-45 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+              <div className="hairline-gradient w-full opacity-45 group-hover:opacity-100 transition-opacity duration-500" aria-hidden="true" />
             </motion.article>
           );
         })}
       </motion.section>
 
-      <div className="divider-glow" aria-hidden="true" />
+      <SectionDivider />
 
       {/* 3. Interactive Education Timeline Bento */}
       <motion.section
@@ -340,7 +342,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
                         {item.grade ? ` · ${item.grade}` : ''}
                       </span>
                       <ChevronRight
-                        className={`h-4 w-4 text-gold transition-transform duration-200 ${
+                        className={`h-4 w-4 text-gold transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           isSelected ? 'rotate-90 text-champagne' : ''
                         }`}
                       />
@@ -367,10 +369,10 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
           {/* Active Milestone Spotlight Glass Tile */}
           <motion.div
             key={activeEduIndex}
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-            className="lg:col-span-5 editorial-surface rounded-2xl p-7 sm:p-8 text-left space-y-5 lg:sticky lg:top-28"
+            transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
+            className="lg:col-span-5 editorial-surface card-light-sweep rounded-2xl p-7 sm:p-8 text-left space-y-5 lg:sticky lg:top-28"
           >
             <div className="flex items-center justify-between border-b border-ivory/10 pb-3">
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-lavender">
@@ -439,7 +441,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
               variants={clipReveal}
               className={`${
                 index === 0 ? 'md:col-span-7' : 'md:col-span-5'
-              } editorial-surface rounded-2xl p-7 sm:p-8 space-y-6`}
+              } editorial-surface card-light-sweep rounded-2xl p-7 sm:p-8 space-y-6`}
             >
               <div className="flex items-center justify-between border-b border-ivory/10 pb-4">
                 <h3 className="font-serif italic text-2xl text-champagne">
@@ -457,7 +459,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
                   <motion.li
                     key={idx}
                     variants={fadeUp}
-                    className="flex items-start gap-3 text-xs sm:text-[13px] text-ivory/85 font-light"
+                    className="skill-tag flex items-start gap-3 text-xs sm:text-[13px] text-ivory/85 hover:text-ivory font-light rounded-lg px-2 py-1 -mx-2 border border-transparent"
                   >
                     <CheckCircle2 className="h-4 w-4 text-gold shrink-0 mt-0.5" />
                     <span className="leading-relaxed">{skill}</span>
@@ -469,7 +471,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
         </div>
       </motion.section>
 
-      <div className="divider-glow" aria-hidden="true" />
+      <SectionDivider />
 
       {/* 5. Certifications & Verified Badges */}
       <motion.section
@@ -501,33 +503,49 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
           </div>
 
           {onNavigateToCertificates && (
-            <button
-              type="button"
-              onClick={onNavigateToCertificates}
-              className="btn-champagne rounded-full px-6 py-3 text-[11px] font-bold uppercase tracking-[0.16em] self-start sm:self-auto cursor-pointer whitespace-nowrap min-h-[42px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne group"
-            >
-              <span>Explore Interactive Certificates Gallery</span>
-              <ExternalLink className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
+            <Magnetic strength={0.14} maxOffset={4} className="self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={onNavigateToCertificates}
+                className="btn-champagne rounded-full px-6 py-3 text-[11px] font-bold uppercase tracking-[0.16em] cursor-pointer whitespace-nowrap min-h-[42px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne group"
+              >
+                <span>Explore Interactive Certificates Gallery</span>
+                <ExternalLink className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+            </Magnetic>
           )}
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-left">
-          {CERTIFICATIONS.map((cert) => (
+          {CERTIFICATIONS.map((cert, index) => (
             <motion.button
               key={cert.id}
               type="button"
-              variants={fadeUp}
+              data-cursor="open"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{
+                duration: 0.56,
+                delay: (index % 3) * 0.07,
+                ease: EDITORIAL_EASE,
+              }}
               onClick={() => setSelectedCert(cert)}
               title={`Click to inspect ${cert.name} in Lightbox Popup`}
-              className="group editorial-surface rounded-2xl p-5 sm:p-6 flex items-start gap-4 text-left cursor-pointer relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="group relative editorial-surface card-light-sweep rounded-2xl p-5 sm:p-6 flex items-start gap-4 text-left cursor-pointer hover:-translate-y-1 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             >
-              <div className="p-2.5 rounded-xl bg-midnight-secondary/85 text-gold shrink-0 border border-ivory/15 group-hover:border-gold/60 group-hover:bg-gold group-hover:text-midnight transition-colors">
+              {/* Thin Violet-to-Rose Gradient Border on Hover */}
+              <div
+                aria-hidden="true"
+                className="card-border-glow pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20"
+              />
+
+              <div className="p-2.5 rounded-xl bg-midnight-secondary/85 text-gold shrink-0 border border-ivory/15 group-hover:border-gold/60 group-hover:bg-gold group-hover:text-midnight transition-colors duration-300">
                 <Award className="h-5 w-5" />
               </div>
 
               <div className="space-y-1.5 flex-1 min-w-0 pr-5">
-                <h3 className="font-serif font-medium text-sm sm:text-base text-ivory leading-snug group-hover:text-champagne transition-colors">
+                <h3 className="font-serif font-medium text-sm sm:text-base text-ivory leading-snug group-hover:text-champagne transition-colors duration-300">
                   {cert.name}
                 </h3>
                 <p className="font-mono text-[10px] text-muted uppercase tracking-[0.12em]">
@@ -536,9 +554,9 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
                 </p>
               </div>
 
-              <Eye
+              <ArrowUpRight
                 aria-hidden="true"
-                className="absolute top-5 right-4 h-3.5 w-3.5 text-gold/45 group-hover:text-champagne transition-colors"
+                className="absolute top-5 right-4 h-3.5 w-3.5 text-champagne opacity-45 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
             </motion.button>
           ))}
@@ -549,6 +567,7 @@ export default function AboutSection({ onNavigateToCertificates }: AboutSectionP
       <CertificateModal
         cert={selectedCert}
         onClose={() => setSelectedCert(null)}
+        enableSharedLayout={false}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useReducedMotion } from 'motion/react';
 
-const MAX_TILT_DEG = 6.5;
+const MAX_TILT_DEG = 2;
 const MAX_TILT_WIDTH = 700;
 
 export default function EditorialSurfaceEffects() {

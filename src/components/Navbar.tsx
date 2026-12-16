@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import {
   motion,
   AnimatePresence,
+  LayoutGroup,
   useScroll,
   useSpring,
   useReducedMotion,
@@ -66,19 +67,19 @@ export default function Navbar({ activeSection, setActiveSection }: NavbarProps)
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 z-50 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         isScrolled ? 'px-3 sm:px-6 pt-3' : 'px-0 pt-0'
       }`}
     >
       <div
-        className={`relative mx-auto transition-all duration-300 overflow-hidden ${
+        className={`relative mx-auto transition-[max-width,border-radius,background-color,box-shadow,padding,backdrop-filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden ${
           isScrolled
-            ? 'max-w-5xl rounded-full bg-navy-card/72 backdrop-blur-2xl border border-ivory/15 shadow-[0_18px_48px_-14px_rgba(3,2,10,0.9),inset_0_1px_0_rgba(247,244,255,0.14)] px-5 sm:px-7'
+            ? 'max-w-5xl rounded-full bg-navy-card/78 backdrop-blur-3xl border border-ivory/15 shadow-[0_18px_48px_-14px_rgba(3,2,10,0.9),inset_0_1px_0_rgba(247,244,255,0.14)] px-5 sm:px-7'
             : 'max-w-full bg-midnight/65 backdrop-blur-xl border-b border-ivory/10 px-5 sm:px-8 lg:px-12'
         }`}
       >
         <div
-          className={`mx-auto flex items-center justify-between gap-4 sm:gap-8 transition-all duration-300 ${
+          className={`mx-auto flex items-center justify-between gap-4 sm:gap-8 transition-[height,max-width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isScrolled ? 'h-14 md:h-15 max-w-5xl' : 'h-16 md:h-20 max-w-7xl'
           }`}
         >
@@ -104,43 +105,45 @@ export default function Navbar({ activeSection, setActiveSection }: NavbarProps)
           </button>
 
           {/* Desktop Navigation with Text-Scramble & Sliding Active Pill */}
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 lg:gap-2">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  type="button"
-                  key={item.id}
-                  id={`nav-item-${item.id}`}
-                  onClick={() => handleNavClick(item.id)}
-                  onMouseEnter={() => setHoveredNav(item.id)}
-                  onMouseLeave={() => setHoveredNav(null)}
-                  onFocus={() => setHoveredNav(item.id)}
-                  onBlur={() => setHoveredNav(null)}
-                  aria-current={isActive ? 'page' : undefined}
-                  aria-label={item.label}
-                  className={`relative px-3.5 py-2 rounded-full text-[11px] uppercase tracking-[0.16em] font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'text-ivory'
-                      : 'text-muted hover:text-ivory'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-gold/25 via-champagne/20 to-lavender/20 border border-ivory/20 shadow-[inset_0_1px_0_rgba(247,244,255,0.18),0_0_18px_rgba(167,139,250,0.28)]"
+          <LayoutGroup id="primary-nav-pills">
+            <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 lg:gap-2">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    id={`nav-item-${item.id}`}
+                    onClick={() => handleNavClick(item.id)}
+                    onMouseEnter={() => setHoveredNav(item.id)}
+                    onMouseLeave={() => setHoveredNav(null)}
+                    onFocus={() => setHoveredNav(item.id)}
+                    onBlur={() => setHoveredNav(null)}
+                    aria-current={isActive ? 'page' : undefined}
+                    aria-label={item.label}
+                    className={`relative px-3.5 py-2 rounded-full text-[11px] uppercase tracking-[0.16em] font-semibold transition-colors duration-300 cursor-pointer whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'text-ivory'
+                        : 'text-muted hover:text-ivory'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-gold/25 via-champagne/20 to-lavender/20 border border-ivory/20 shadow-[inset_0_1px_0_rgba(247,244,255,0.18),0_0_18px_rgba(167,139,250,0.28)]"
+                      />
+                    )}
+                    <TextScramble
+                      text={item.label}
+                      active={hoveredNav === item.id}
+                      className="relative z-10 inline-block"
                     />
-                  )}
-                  <TextScramble
-                    text={item.label}
-                    active={hoveredNav === item.id}
-                    className="relative z-10 inline-block"
-                  />
-                </button>
-              );
-            })}
-          </nav>
+                  </button>
+                );
+              })}
+            </nav>
+          </LayoutGroup>
 
           {/* Primary Action (Animated Conic Border + Magnetic + Sliding Arrow) + Mobile Trigger */}
           <div className="flex items-center gap-3 shrink-0">
@@ -154,7 +157,7 @@ export default function Navbar({ activeSection, setActiveSection }: NavbarProps)
                     className="btn-champagne rounded-full text-[11px] uppercase tracking-[0.16em] font-bold px-5 py-2 cursor-pointer whitespace-nowrap shrink-0 group"
                   >
                     <span>Hire Me</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1" />
                   </button>
                 </div>
               </Magnetic>

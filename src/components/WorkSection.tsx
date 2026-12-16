@@ -1,5 +1,12 @@
-import { useState, useEffect, ReactNode } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { useState, useEffect, useRef, ReactNode } from 'react';
+import {
+  motion,
+  AnimatePresence,
+  LayoutGroup,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from 'motion/react';
 import {
   ExternalLink,
   ArrowUpRight,
@@ -16,12 +23,11 @@ import { Project } from '../types';
 import { PROJECTS } from '../data';
 import {
   EDITORIAL_EASE,
-  clipReveal,
   modalBackdropVariants,
   modalPanelVariants,
-  staggerContainer,
 } from '../lib/motion';
 import SplitTextReveal from './ui/SplitTextReveal';
+import Magnetic from './ui/Magnetic';
 
 const BRAND_IDENTITY_GALLERY = [
   { caption: 'Business Card', url: 'https://plain-eeur-prod-public.komododecks.com/202607/13/SNKyiFKsDU4Z6cGMYvzF/image.png' },
@@ -38,12 +44,51 @@ const BRAND_IDENTITY_GALLERY = [
 
 type FilterCategory = 'all' | 'web' | 'design' | 'writing';
 
+function ParallaxCardMedia({
+  enabled,
+  children,
+}: {
+  enabled: boolean;
+  children: ReactNode;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start end', 'end start'],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], enabled ? [-18, 18] : [0, 0]);
+
+  return (
+    <div ref={containerRef} className="w-full h-full relative overflow-hidden">
+      <motion.div
+        style={{ y }}
+        className={enabled ? 'w-full h-[112%] -top-[6%] relative' : 'w-full h-full relative'}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
 export default function WorkSection() {
   const shouldReduceMotion = useReducedMotion();
+  const [canParallax, setCanParallax] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(pointer: fine) and (hover: hover) and (min-width: 1024px)').matches
+      : false
+  );
   const [filter, setFilter] = useState<FilterCategory>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeGalleryIndex, setActiveGalleryIndex] = useState<number | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const pointerMedia = window.matchMedia('(pointer: fine) and (hover: hover) and (min-width: 1024px)');
+    const updateMatch = () => setCanParallax(pointerMedia.matches);
+    updateMatch();
+    pointerMedia.addEventListener('change', updateMatch);
+    return () => pointerMedia.removeEventListener('change', updateMatch);
+  }, []);
 
   // Keyboard & scroll-lock management for Lightbox and Project Detail Modal
   useEffect(() => {
@@ -136,7 +181,8 @@ export default function WorkSection() {
   };
 
   return (
-    <div className="space-y-12 md:space-y-16 pb-16">
+    <LayoutGroup id="work-projects-layout">
+      <div className="space-y-12 md:space-y-16 pb-16">
       {/* Editorial Exhibition Header */}
       <motion.header
         initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
@@ -184,7 +230,7 @@ export default function WorkSection() {
               id={`filter-tab-${tab.id}`}
               onClick={() => setFilter(tab.id)}
               aria-pressed={isActive}
-              className={`relative isolate inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-full text-[11px] uppercase tracking-[0.16em] font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold ${
+              className={`relative isolate inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-full text-[11px] uppercase tracking-[0.16em] font-semibold transition-colors duration-300 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold ${
                 isActive
                   ? 'text-midnight font-bold'
                   : 'text-muted hover:text-ivory bg-navy-card/65 backdrop-blur-md border border-ivory/15 hover:border-champagne/40'
@@ -193,7 +239,7 @@ export default function WorkSection() {
               {isActive && (
                 <motion.span
                   layoutId="work-active-filter"
-                  transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+                  transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
                   className="absolute inset-0 rounded-full bg-gradient-to-r from-gold to-champagne z-0 shadow-[0_6px_22px_-6px_rgba(167,139,250,0.5)]"
                 />
               )}
@@ -213,12 +259,9 @@ export default function WorkSection() {
         })}
       </nav>
 
-      {/* Image-Led Showcase Grid with Layout Animation on Filter */}
+      {/* Image-Led Showcase Grid with Layout Animation & Scroll Stagger */}
       <motion.div
         layout={!shouldReduceMotion}
-        variants={staggerContainer}
-        initial={shouldReduceMotion ? false : 'hidden'}
-        animate="visible"
         className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8"
       >
         <AnimatePresence mode="popLayout">
@@ -228,50 +271,63 @@ export default function WorkSection() {
             const useHeroAspect = isFeatured || isWideSingle;
             const spanClass = getGridSpanClass(project, index, filteredProjects.length);
             const imgFailed = failedImages[`project-${project.id}`];
+            const enableImageParallax = canParallax && !shouldReduceMotion;
 
             const cardContent = (
               <div
                 data-cursor="view"
-                className={`relative editorial-surface rounded-2xl overflow-hidden flex flex-col justify-end group transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_28px_65px_-16px_rgba(167,139,250,0.34)] ${
-                  useHeroAspect
-                    ? 'min-h-[380px] sm:min-h-[460px] lg:min-h-[520px]'
-                    : 'min-h-[360px] sm:min-h-[410px]'
-                }`}
-              >
-                {/* Full-Bleed Background Imagery with Slow Hover Zoom */}
-                <div className="absolute inset-0 overflow-hidden bg-midnight-secondary">
-                  {!imgFailed ? (
-                    <img
-                      src={project.thumbnailUrl}
-                      alt={project.title}
-                      referrerPolicy="no-referrer"
-                      loading={index === 0 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      onError={() => markImageFailed(`project-${project.id}`)}
-                      className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                    />
-                  ) : project.id === 'fluxora' ? (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#4C1D95] via-[#8B5CF6]/80 to-[#F9C5D8]/85 p-6 pb-28 sm:pb-32 text-center gap-3">
-                      <FileCog className="h-7 w-7 text-ivory/90" aria-hidden="true" />
-                      <span className="font-serif font-light text-4xl sm:text-6xl tracking-[-0.02em] text-ivory">
-                        FLUXORA
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-navy-card via-midnight-secondary to-midnight p-6 text-center">
-                      <Palette className="h-8 w-8 text-gold/50 mb-3" />
-                      <span className="font-serif italic text-xl text-champagne">
-                        {project.title}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Rich Multi-Stop Dark Ink Gradient Overlay */}
+                className={`relative editorial-surface rounded-2xl overflow-hidden flex flex-col justify-end group transition-shadow duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_24px_56px_-14px_rgba(3,2,10,0.92),0_0_28px_-6px_rgba(167,139,250,0.24),0_0_18px_-6px_rgba(249,197,216,0.18)] ${
+                    useHeroAspect
+                      ? 'min-h-[380px] sm:min-h-[460px] lg:min-h-[520px]'
+                      : 'min-h-[360px] sm:min-h-[410px]'
+                  }`}
+                >
+                  {/* Thin Violet-to-Rose Gradient Border on Hover (zero interior fill) */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07060E] via-[#07060E]/75 to-[#07060E]/25 group-hover:via-[#07060E]/65 transition-colors duration-500"
+                    className="card-border-glow pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-30"
                   />
-                </div>
+
+                  {/* Full-Bleed Background Imagery with Scroll Parallax, Shared Layout & Slow 700ms Zoom */}
+                  <motion.div
+                    layoutId={shouldReduceMotion ? undefined : `project-preview-${project.id}`}
+                    transition={{ duration: 0.48, ease: EDITORIAL_EASE }}
+                    className="absolute inset-0 z-[1] overflow-hidden bg-midnight-secondary"
+                  >
+                    <ParallaxCardMedia enabled={enableImageParallax}>
+                      {!imgFailed ? (
+                        <img
+                          src={project.thumbnailUrl}
+                          alt={project.title}
+                          referrerPolicy="no-referrer"
+                          loading={index === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          onError={() => markImageFailed(`project-${project.id}`)}
+                          className="w-full h-full object-cover object-center transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] group-hover:brightness-[1.05]"
+                        />
+                      ) : project.id === 'fluxora' ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#4C1D95] via-[#8B5CF6]/80 to-[#F9C5D8]/85 p-6 pb-28 sm:pb-32 text-center gap-3">
+                          <FileCog className="h-7 w-7 text-ivory/90" aria-hidden="true" />
+                          <span className="font-serif font-light text-4xl sm:text-6xl tracking-[-0.02em] text-ivory">
+                            FLUXORA
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-navy-card via-midnight-secondary to-midnight p-6 text-center">
+                          <Palette className="h-8 w-8 text-gold/50 mb-3" />
+                          <span className="font-serif italic text-xl text-champagne">
+                            {project.title}
+                          </span>
+                        </div>
+                      )}
+                    </ParallaxCardMedia>
+
+                    {/* Persistent Dark Bottom Gradient Behind Text (Transparent at Top -> ~85-90% Ink at Bottom) */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07060E]/90 via-[#07060E]/55 via-45% to-transparent"
+                    />
+                  </motion.div>
 
                 {/* Clickable Backdrop Trigger to Open Project Modal */}
                 <div
@@ -318,12 +374,19 @@ export default function WorkSection() {
                 </div>
 
                 {/* Foreground Image-Led Editorial Typography & Small Glass Tag Pills */}
-                <div className="relative z-20 p-6 sm:p-8 lg:p-10 space-y-4 pointer-events-none text-left">
-                  <div className="flex flex-wrap gap-2">
+                <div
+                  data-cursor="suppress"
+                  onClick={() => setSelectedProject(project)}
+                  className="relative z-20 p-6 sm:p-8 lg:p-10 space-y-4 pointer-events-auto cursor-pointer text-left"
+                >
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex flex-wrap gap-2"
+                  >
                     {project.tags.slice(0, isFeatured ? 5 : 3).map((tag, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1 rounded-full bg-ivory/10 backdrop-blur-md border border-ivory/15 font-mono text-[10px] uppercase tracking-[0.14em] text-ivory/90"
+                        className="skill-tag px-3 py-1 rounded-full bg-midnight/70 backdrop-blur-md border border-ivory/20 font-mono text-[10px] uppercase tracking-[0.14em] text-ivory"
                       >
                         {tag}
                       </span>
@@ -342,42 +405,45 @@ export default function WorkSection() {
                         <span>{project.title}</span>
                         <span
                           aria-hidden="true"
-                          className="absolute left-0 -bottom-1 h-[1.5px] w-full bg-gradient-to-r from-gold via-champagne to-lavender scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"
+                          className="absolute left-0 -bottom-1 h-[1.5px] w-full bg-gradient-to-r from-gold via-champagne to-lavender scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] origin-left"
                         />
                       </span>
                     </h2>
                     {project.tagline && (
-                      <p className="font-serif italic text-sm sm:text-base text-champagne/95">
+                      <p className="font-serif italic text-sm sm:text-base text-champagne">
                         {project.tagline}
                       </p>
                     )}
-                    <p className="text-ivory/80 text-xs sm:text-sm leading-relaxed font-light line-clamp-2 max-w-[60ch]">
+                    <p className="text-ivory/90 text-xs sm:text-sm leading-relaxed font-light line-clamp-2 max-w-[60ch]">
                       {project.description}
                     </p>
                   </div>
 
                   {/* Direct Interactive Action Row */}
-                  <div className="pt-3 flex flex-wrap items-center gap-5 pointer-events-auto">
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="pt-3 flex flex-wrap items-center gap-5"
+                  >
                     {project.id === 'ebook-design' ? (
                       <a
                         id={`link-details-${project.id}`}
                         href="https://tinyurl.com/yk56kvuw"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-champagne hover:text-ivory font-mono text-[11px] tracking-[0.18em] uppercase inline-flex items-center gap-2 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold cursor-pointer group/link"
+                        className="link-underline-sweep text-champagne hover:text-ivory font-mono text-[11px] tracking-[0.18em] uppercase gap-2 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold cursor-pointer group/link transition-colors duration-300"
                       >
                         <span>View Project</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-80 -translate-x-1 group-hover/link:opacity-100 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" />
                       </a>
                     ) : (
                       <button
                         type="button"
                         id={`link-details-${project.id}`}
                         onClick={() => setSelectedProject(project)}
-                        className="text-champagne hover:text-ivory font-mono text-[11px] tracking-[0.18em] uppercase inline-flex items-center gap-2 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold cursor-pointer group/link"
+                        className="link-underline-sweep text-champagne hover:text-ivory font-mono text-[11px] tracking-[0.18em] uppercase gap-2 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold cursor-pointer group/link transition-colors duration-300"
                       >
                         <span>View Project</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-80 -translate-x-1 group-hover/link:opacity-100 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" />
                       </button>
                     )}
 
@@ -386,7 +452,7 @@ export default function WorkSection() {
                         href="https://tinyurl.com/yk56kvuw"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-muted hover:text-champagne font-mono text-[10px] tracking-[0.16em] uppercase inline-flex items-center gap-1.5 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
+                        className="link-underline-sweep text-ivory/80 hover:text-champagne font-mono text-[10px] tracking-[0.16em] uppercase gap-1.5 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold transition-colors duration-300"
                       >
                         <span>Design Folio</span>
                         <ExternalLink className="h-3 w-3 text-gold/80" />
@@ -396,7 +462,7 @@ export default function WorkSection() {
                         href={project.projectUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-muted hover:text-champagne font-mono text-[10px] tracking-[0.16em] uppercase inline-flex items-center gap-1.5 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
+                        className="link-underline-sweep text-ivory/80 hover:text-champagne font-mono text-[10px] tracking-[0.16em] uppercase gap-1.5 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold transition-colors duration-300"
                       >
                         <span>Live App</span>
                         <ExternalLink className="h-3 w-3 text-gold/80" />
@@ -405,7 +471,7 @@ export default function WorkSection() {
                       <button
                         type="button"
                         onClick={() => setSelectedProject(project)}
-                        className="text-lavender/90 hover:text-champagne font-mono text-[10px] tracking-[0.16em] uppercase cursor-pointer py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
+                        className="link-underline-sweep text-lavender hover:text-champagne font-mono text-[10px] tracking-[0.16em] uppercase cursor-pointer py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold transition-colors duration-300"
                       >
                         Design Folio
                       </button>
@@ -420,19 +486,26 @@ export default function WorkSection() {
                 key={project.id}
                 id={`project-card-${project.id}`}
                 layout={!shouldReduceMotion}
-                variants={clipReveal}
-                initial={shouldReduceMotion ? false : 'hidden'}
-                animate="visible"
-                exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{
+                  duration: 0.58,
+                  delay: (index % 2) * 0.075,
+                  ease: EDITORIAL_EASE,
+                }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.96, transition: { duration: 0.3, ease: EDITORIAL_EASE } }}
                 className={spanClass}
               >
-                {isFeatured ? (
-                  <div className="conic-border-shell rounded-[18px]">
-                    {cardContent}
-                  </div>
-                ) : (
-                  cardContent
-                )}
+                <div className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[5px]">
+                  {isFeatured ? (
+                    <div className="conic-border-shell rounded-[18px]">
+                      {cardContent}
+                    </div>
+                  ) : (
+                    cardContent
+                  )}
+                </div>
               </motion.article>
             );
           })}
@@ -479,8 +552,12 @@ export default function WorkSection() {
 
               {/* Scrollable Modal Content */}
               <div className="overflow-y-auto flex-1">
-                {/* Modal Hero Thumbnail */}
-                <div className="relative aspect-video bg-midnight-secondary border-b border-ivory/10">
+                {/* Modal Hero Thumbnail (shared layout expand transition) */}
+                <motion.div
+                  layoutId={shouldReduceMotion ? undefined : `project-preview-${selectedProject.id}`}
+                  transition={{ duration: 0.48, ease: EDITORIAL_EASE }}
+                  className="relative aspect-video bg-midnight-secondary border-b border-ivory/10 overflow-hidden"
+                >
                   {!failedImages[`modal-${selectedProject.id}`] ? (
                     <img
                       src={selectedProject.thumbnailUrl}
@@ -508,7 +585,7 @@ export default function WorkSection() {
                   <span className="absolute bottom-4 left-4 rounded-full bg-gold text-midnight font-mono text-[10px] uppercase tracking-[0.2em] font-bold px-3.5 py-1">
                     {getCategoryLabel(selectedProject.category)}
                   </span>
-                </div>
+                </motion.div>
 
                 {/* Modal Body */}
                 <div className="p-6 sm:p-8 space-y-6">
@@ -529,7 +606,7 @@ export default function WorkSection() {
                         href={selectedProject.projectUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center text-xs font-mono text-gold hover:text-champagne hover:underline gap-1.5"
+                        className="link-underline-sweep text-xs font-mono text-gold hover:text-champagne gap-1.5 transition-colors duration-300"
                       >
                         <span className="truncate max-w-[280px] sm:max-w-none">
                           {selectedProject.projectUrl}
@@ -557,7 +634,7 @@ export default function WorkSection() {
                       {selectedProject.tags.map((tag, idx) => (
                         <span
                           key={idx}
-                          className="rounded-full bg-midnight-secondary/90 text-champagne text-[10px] font-mono uppercase tracking-[0.14em] px-3 py-1.5 border border-ivory/15"
+                          className="skill-tag rounded-full bg-midnight-secondary/90 text-champagne text-[10px] font-mono uppercase tracking-[0.14em] px-3 py-1.5 border border-ivory/15"
                         >
                           {tag}
                         </span>
@@ -612,15 +689,17 @@ export default function WorkSection() {
                   {/* Action Buttons Inside Modal */}
                   <div className="pt-4 flex flex-col sm:flex-row gap-3 border-t border-ivory/10">
                     {selectedProject.projectUrl && (
-                      <a
-                        href={selectedProject.projectUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 btn-champagne rounded-full text-[11px] uppercase tracking-[0.18em] font-bold py-3.5"
-                      >
-                        <span>Launch Live App</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
+                      <Magnetic className="flex-1" strength={0.14} maxOffset={4}>
+                        <a
+                          href={selectedProject.projectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full btn-champagne rounded-full text-[11px] uppercase tracking-[0.18em] font-bold py-3.5 group"
+                        >
+                          <span>Launch Live App</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </a>
+                      </Magnetic>
                     )}
                     <button
                       type="button"
@@ -687,7 +766,7 @@ export default function WorkSection() {
               key={activeGalleryIndex}
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
+              transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
               className="max-w-[85vw] max-h-[82vh] flex flex-col items-center relative cursor-default"
               onClick={(e) => e.stopPropagation()}
             >
@@ -738,6 +817,7 @@ export default function WorkSection() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+      </div>
+    </LayoutGroup>
   );
 }

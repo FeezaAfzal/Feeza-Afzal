@@ -17,6 +17,8 @@ import {
 import { PROFILE } from '../data';
 import { EDITORIAL_EASE, clipReveal, fadeUp, staggerContainer, viewportConfig } from '../lib/motion';
 import SplitTextReveal from './ui/SplitTextReveal';
+import SectionDivider from './ui/SectionDivider';
+import Magnetic from './ui/Magnetic';
 
 interface FormState {
   name: string;
@@ -142,7 +144,7 @@ export default function ContactSection() {
         <motion.aside
           variants={fadeUp}
           aria-label="Direct contact channels"
-          className="lg:col-span-5 editorial-surface rounded-2xl p-7 sm:p-9 flex flex-col justify-between text-left space-y-8"
+          className="lg:col-span-5 editorial-surface card-light-sweep rounded-2xl p-7 sm:p-9 flex flex-col justify-between text-left space-y-8"
         >
           <div className="space-y-7">
             <div className="space-y-2.5">
@@ -162,43 +164,43 @@ export default function ContactSection() {
               {/* Email */}
               <a
                 href={`mailto:${PROFILE.email}`}
-                className="flex items-center justify-between gap-3 p-4 bg-midnight-secondary/90 border border-gold/15 hover:border-gold/45 hover:-translate-y-0.5 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                className="flex items-center justify-between gap-3 p-4 bg-midnight-secondary/90 border border-gold/15 hover:border-champagne/45 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="p-2.5 text-gold bg-navy-card border border-gold/25 group-hover:bg-gold group-hover:text-midnight transition-colors shrink-0">
+                  <div className="p-2.5 text-gold bg-navy-card border border-gold/25 group-hover:bg-gold group-hover:text-midnight transition-colors duration-300 shrink-0">
                     <Mail className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
                     <span className="block font-mono text-gold/85 text-[9px] font-bold uppercase tracking-[0.2em]">
                       Email
                     </span>
-                    <span className="text-xs font-medium text-ivory group-hover:text-champagne transition-colors break-all">
+                    <span className="link-underline-sweep text-xs font-medium text-ivory group-hover:text-champagne transition-colors duration-300 break-all">
                       {PROFILE.email}
                     </span>
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-gold/45 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                <ArrowUpRight className="h-4 w-4 text-gold/45 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0" />
               </a>
 
               {/* Phone */}
               <a
                 href={phoneHref}
-                className="flex items-center justify-between gap-3 p-4 bg-midnight-secondary/90 border border-gold/15 hover:border-gold/45 hover:-translate-y-0.5 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                className="flex items-center justify-between gap-3 p-4 bg-midnight-secondary/90 border border-gold/15 hover:border-champagne/45 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="p-2.5 text-gold bg-navy-card border border-gold/25 group-hover:bg-gold group-hover:text-midnight transition-colors shrink-0">
+                  <div className="p-2.5 text-gold bg-navy-card border border-gold/25 group-hover:bg-gold group-hover:text-midnight transition-colors duration-300 shrink-0">
                     <Phone className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
                     <span className="block font-mono text-gold/85 text-[9px] font-bold uppercase tracking-[0.2em]">
                       Phone
                     </span>
-                    <span className="text-xs font-medium text-ivory group-hover:text-champagne transition-colors tabular-nums">
+                    <span className="link-underline-sweep text-xs font-medium text-ivory group-hover:text-champagne transition-colors duration-300 tabular-nums">
                       {PROFILE.phone}
                     </span>
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-gold/45 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                <ArrowUpRight className="h-4 w-4 text-gold/45 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0" />
               </a>
 
               {/* LinkedIn */}
@@ -206,22 +208,22 @@ export default function ContactSection() {
                 href={PROFILE.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 p-4 bg-midnight-secondary/90 border border-gold/15 hover:border-gold/45 hover:-translate-y-0.5 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                className="flex items-center justify-between gap-3 p-4 bg-midnight-secondary/90 border border-gold/15 hover:border-champagne/45 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="p-2.5 text-gold bg-navy-card border border-gold/25 group-hover:bg-gold group-hover:text-midnight transition-colors shrink-0">
+                  <div className="p-2.5 text-gold bg-navy-card border border-gold/25 group-hover:bg-gold group-hover:text-midnight transition-colors duration-300 shrink-0">
                     <Linkedin className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
                     <span className="block font-mono text-gold/85 text-[9px] font-bold uppercase tracking-[0.2em]">
                       LinkedIn
                     </span>
-                    <span className="text-xs font-medium text-ivory group-hover:text-champagne transition-colors">
+                    <span className="link-underline-sweep text-xs font-medium text-ivory group-hover:text-champagne transition-colors duration-300">
                       Feeza Afzal Profile
                     </span>
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-gold/45 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                <ArrowUpRight className="h-4 w-4 text-gold/45 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0" />
               </a>
 
               {/* Instagram */}
@@ -229,22 +231,22 @@ export default function ContactSection() {
                 href={PROFILE.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 p-4 bg-midnight-secondary/90 border border-gold/15 hover:border-gold/45 hover:-translate-y-0.5 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                className="flex items-center justify-between gap-3 p-4 bg-midnight-secondary/90 border border-gold/15 hover:border-champagne/45 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="p-2.5 text-gold bg-navy-card border border-gold/25 group-hover:bg-gold group-hover:text-midnight transition-colors shrink-0">
+                  <div className="p-2.5 text-gold bg-navy-card border border-gold/25 group-hover:bg-gold group-hover:text-midnight transition-colors duration-300 shrink-0">
                     <Instagram className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
                     <span className="block font-mono text-gold/85 text-[9px] font-bold uppercase tracking-[0.2em]">
                       Instagram
                     </span>
-                    <span className="text-xs font-medium text-ivory group-hover:text-champagne transition-colors">
+                    <span className="link-underline-sweep text-xs font-medium text-ivory group-hover:text-champagne transition-colors duration-300">
                       @feeza.afzal
                     </span>
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-gold/45 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                <ArrowUpRight className="h-4 w-4 text-gold/45 group-hover:text-champagne group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0" />
               </a>
 
               {/* Location */}
@@ -279,7 +281,7 @@ export default function ContactSection() {
         {/* Right Column: Interactive Inquiry Form */}
         <motion.div
           variants={fadeUp}
-          className="lg:col-span-7 editorial-surface rounded-2xl p-7 sm:p-10 text-left flex flex-col justify-center"
+          className="lg:col-span-7 editorial-surface card-light-sweep rounded-2xl p-7 sm:p-10 text-left flex flex-col justify-center"
         >
           <AnimatePresence mode="wait">
             {submitted && lastSubmittedDraft ? (
@@ -288,7 +290,7 @@ export default function ContactSection() {
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
+                transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
                 className="flex flex-col items-center justify-center text-center space-y-6 py-10"
               >
                 <div className="w-14 h-14 bg-midnight-secondary text-champagne border border-gold/40 flex items-center justify-center shadow-[0_0_24px_rgba(167,139,250,0.24)]">
@@ -307,13 +309,16 @@ export default function ContactSection() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  <a
-                    href={buildMailtoHref(lastSubmittedDraft)}
-                    className="btn-champagne rounded-full text-[11px] font-bold tracking-[0.18em] uppercase px-6 py-3.5 min-h-[44px] cursor-pointer"
-                  >
-                    <Mail className="h-3.5 w-3.5" />
-                    <span>Open in Email App</span>
-                  </a>
+                  <Magnetic strength={0.14} maxOffset={4}>
+                    <a
+                      href={buildMailtoHref(lastSubmittedDraft)}
+                      className="btn-champagne rounded-full text-[11px] font-bold tracking-[0.18em] uppercase px-6 py-3.5 min-h-[44px] cursor-pointer group"
+                    >
+                      <Mail className="h-3.5 w-3.5" />
+                      <span>Open in Email App</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </a>
+                  </Magnetic>
                   <button
                     type="button"
                     id="contact-copy-email-btn"
@@ -401,7 +406,7 @@ export default function ContactSection() {
                       <motion.span
                         aria-hidden="true"
                         animate={{ scaleX: focusedField === 'name' ? 1 : 0 }}
-                        transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
+                        transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
                         style={{ transformOrigin: 'left' }}
                         className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-gold via-champagne to-lavender"
                       />
@@ -432,7 +437,7 @@ export default function ContactSection() {
                       <motion.span
                         aria-hidden="true"
                         animate={{ scaleX: focusedField === 'email' ? 1 : 0 }}
-                        transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
+                        transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
                         style={{ transformOrigin: 'left' }}
                         className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-gold via-champagne to-lavender"
                       />
@@ -507,43 +512,45 @@ export default function ContactSection() {
 
                 {/* Submit CTA */}
                 <div className="space-y-3 pt-1">
-                  <button
-                    type="submit"
-                    id="contact-submit-btn"
-                    disabled={isSubmitting}
-                    className="w-full btn-champagne rounded-full text-[11px] font-bold tracking-[0.2em] uppercase py-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-midnight disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <svg
-                          className="animate-spin h-4 w-4 text-midnight"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          />
-                        </svg>
-                        <span>Preparing Inquiry...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Send Inquiry</span>
-                        <Send className="h-3.5 w-3.5" />
-                      </>
-                    )}
-                  </button>
+                  <Magnetic strength={0.14} maxOffset={4} className="w-full">
+                    <button
+                      type="submit"
+                      id="contact-submit-btn"
+                      disabled={isSubmitting}
+                      className="w-full btn-champagne rounded-full text-[11px] font-bold tracking-[0.2em] uppercase py-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-midnight disabled:opacity-50 disabled:cursor-not-allowed group"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <svg
+                            className="animate-spin h-4 w-4 text-midnight"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            />
+                          </svg>
+                          <span>Preparing Inquiry...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Send Inquiry</span>
+                          <Send className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:-translate-y-0.5" />
+                        </>
+                      )}
+                    </button>
+                  </Magnetic>
                   <p className="text-[11px] text-muted/85 font-light text-center">
                     Static preview mode: submitting prepares a pre-filled email draft via your mail app (requires Formspree/Resend or a backend API for automated delivery).
                   </p>
@@ -554,7 +561,7 @@ export default function ContactSection() {
         </motion.div>
       </motion.div>
 
-      <div className="divider-glow" aria-hidden="true" />
+      <SectionDivider />
 
       {/* Closing Statement: Huge Animated Gradient Headline + Big Hover Email Link */}
       <motion.section

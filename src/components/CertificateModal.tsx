@@ -16,14 +16,19 @@ import {
   Layout,
 } from 'lucide-react';
 import { Certification } from '../types';
-import { modalBackdropVariants, modalPanelVariants } from '../lib/motion';
+import { EDITORIAL_EASE, modalBackdropVariants, modalPanelVariants } from '../lib/motion';
 
 interface CertificateModalProps {
   cert: Certification | null;
   onClose: () => void;
+  enableSharedLayout?: boolean;
 }
 
-export default function CertificateModal({ cert, onClose }: CertificateModalProps) {
+export default function CertificateModal({
+  cert,
+  onClose,
+  enableSharedLayout = true,
+}: CertificateModalProps) {
   const shouldReduceMotion = useReducedMotion();
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -160,9 +165,17 @@ export default function CertificateModal({ cert, onClose }: CertificateModalProp
 
             {/* Modal Body with Vertical Scrollbar */}
             <div className="flex-1 overflow-y-auto p-5 md:p-6 space-y-6 text-left">
-              {/* Sophisticated Exhibition Matting Frame */}
+              {/* Sophisticated Exhibition Matting Frame (shared layout transition) */}
               {cert.imageUrl && !imageFailed ? (
-                <div className="bg-midnight border border-gold/25 p-3 sm:p-5 shadow-inner text-center">
+                <motion.div
+                  layoutId={
+                    enableSharedLayout && !shouldReduceMotion
+                      ? `cert-preview-${cert.id}`
+                      : undefined
+                  }
+                  transition={{ duration: 0.48, ease: EDITORIAL_EASE }}
+                  className="bg-midnight border border-gold/25 p-3 sm:p-5 shadow-inner text-center"
+                >
                   <img
                     src={cert.imageUrl}
                     alt={`${cert.name} Certificate`}
@@ -172,7 +185,7 @@ export default function CertificateModal({ cert, onClose }: CertificateModalProp
                     loading="eager"
                     decoding="async"
                   />
-                </div>
+                </motion.div>
               ) : (
                 <div className="bg-midnight-secondary border border-gold/20 p-12 text-center text-muted space-y-3">
                   <Award className="h-12 w-12 text-gold/45 mx-auto" />
@@ -214,16 +227,16 @@ export default function CertificateModal({ cert, onClose }: CertificateModalProp
                     href={cert.imageUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-editorial-outline px-4 py-2.5 text-[11px] uppercase tracking-[0.16em] font-bold"
+                    className="btn-editorial-outline rounded-full px-4 py-2.5 text-[11px] uppercase tracking-[0.16em] font-bold group"
                   >
                     <span>Open Direct Image</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <ExternalLink className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 )}
                 <button
                   type="button"
                   onClick={onClose}
-                  className="btn-champagne px-5 py-2.5 text-[11px] uppercase tracking-[0.16em] font-bold cursor-pointer"
+                  className="btn-champagne rounded-full px-5 py-2.5 text-[11px] uppercase tracking-[0.16em] font-bold cursor-pointer"
                 >
                   Close
                 </button>
