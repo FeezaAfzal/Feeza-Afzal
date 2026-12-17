@@ -142,6 +142,149 @@ export const EDUCATION: EducationItem[] = [
 
 export const CERTIFICATIONS: Certification[] = [
   {
+    id: "google-cybersecurity-professional-certificate",
+    name: "Google Cybersecurity",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 16, 2026",
+    category: "ai_tech",
+    badgeIcon: "cpu",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/pTeDkv570raNRcxYMZUx/image.png",
+    description: "Professional Certificate for completing nine Google-developed courses covering Python, Linux, SQL, Security Information and Event Management (SIEM) tools, Intrusion Detection Systems (IDS), and cybersecurity risk mitigation."
+  },
+  {
+    id: "google-ai-essentials-specialization",
+    name: "Google AI Essentials",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 16, 2026",
+    category: "ai_tech",
+    badgeIcon: "bot",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/q8UNxiCjvMRXYopDVF1F/image.png",
+    description: "Specialization certificate for completing five Google-developed courses focused on building practical AI skills, using AI tools responsibly, and improving workflow productivity."
+  },
+  {
+    id: "google-tools-of-the-trade-linux-and-sql",
+    name: "Tools of the Trade: Linux and SQL",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 3, 2026",
+    category: "ai_tech",
+    badgeIcon: "cpu",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/FIT47hRDe3G5eUrSGN5e/image.png",
+    description: "Course certificate for successfully completing Tools of the Trade: Linux and SQL, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-accelerate-your-job-search-with-ai",
+    name: "Accelerate Your Job Search with AI",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 15, 2026",
+    category: "ai_tech",
+    badgeIcon: "bot",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/n3npe7MqNgW7VfWeg6SK/image.png",
+    description: "Course certificate for successfully completing Accelerate Your Job Search with AI, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-automate-cybersecurity-tasks-with-python",
+    name: "Automate Cybersecurity Tasks with Python",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 16, 2026",
+    category: "ai_tech",
+    badgeIcon: "cpu",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/6Y4Gl0TwmJ7ZlDtDEkYa/image.png",
+    description: "Course certificate for successfully completing Automate Cybersecurity Tasks with Python, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-assets-threats-and-vulnerabilities",
+    name: "Assets, Threats, and Vulnerabilities",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 14, 2026",
+    category: "ai_tech",
+    badgeIcon: "cpu",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/HOonht9M7xoULjlXHIWH/image.png",
+    description: "Course certificate for successfully completing Assets, Threats, and Vulnerabilities, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-sound-the-alarm-detection-and-response",
+    name: "Sound the Alarm: Detection and Response",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 12, 2026",
+    category: "ai_tech",
+    badgeIcon: "cpu",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/u6djkdwyWPRvGfqfk6MW/image.png",
+    description: "Course certificate for successfully completing Sound the Alarm: Detection and Response, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-use-ai-responsibly",
+    name: "Use AI Responsibly",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 16, 2026",
+    category: "ai_tech",
+    badgeIcon: "bot",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/0bDYoiV3EdHCru2XRtYM/image.png",
+    description: "Course certificate for successfully completing Use AI Responsibly, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-put-it-to-work-prepare-for-cybersecurity-jobs",
+    name: "Put It to Work: Prepare for Cybersecurity Jobs",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 16, 2026",
+    category: "ai_tech",
+    badgeIcon: "cpu",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/ivUIwVpF4Ih6pVzyAlvF/image.png",
+    description: "Course certificate for successfully completing Put It to Work: Prepare for Cybersecurity Jobs, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-stay-ahead-of-the-ai-curve",
+    name: "Stay Ahead of the AI Curve",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 16, 2026",
+    category: "ai_tech",
+    badgeIcon: "bot",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/M5M9zZrQqSFg2jeldT0A/image.png",
+    description: "Course certificate for successfully completing Stay Ahead of the AI Curve, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-maximize-productivity-with-ai-tools",
+    name: "Maximize Productivity With AI Tools",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 16, 2026",
+    category: "ai_tech",
+    badgeIcon: "bot",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/7RHCjm6SFpwZLGzGrhvw/image.png",
+    description: "Course certificate for successfully completing Maximize Productivity With AI Tools, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-discover-the-art-of-prompting",
+    name: "Discover the Art of Prompting",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 16, 2026",
+    category: "ai_tech",
+    badgeIcon: "bot",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/J1Lrl7VVd9lxsvLnAWOF/image.png",
+    description: "Course certificate for successfully completing Discover the Art of Prompting, an online course authorized by Google and offered through Coursera."
+  },
+  {
+    id: "google-introduction-to-ai",
+    name: "Introduction to AI",
+    issuer: "Google / Coursera",
+    year: "2026",
+    issueDate: "Dec 16, 2026",
+    category: "ai_tech",
+    badgeIcon: "bot",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/16/CzDitKIo0TMndHVWsofK/image.png",
+    description: "Course certificate for successfully completing Introduction to AI, an online course authorized by Google and offered through Coursera."
+  },
+  {
     id: "google-connect-and-protect-networks-security",
     name: "Connect and Protect: Networks and Network Security",
     issuer: "Google / Coursera",
