@@ -189,6 +189,46 @@ h1, h2, h3 {
   will-change: transform;
 }
 
+@keyframes hero-glow-drift-1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(18px, -12px, 0) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-14px, 14px, 0) scale(0.97);
+    opacity: 0.9;
+  }
+}
+
+@keyframes hero-glow-drift-2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(-16px, 14px, 0) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(12px, -10px, 0) scale(0.96);
+    opacity: 0.92;
+  }
+}
+
+.animate-hero-glow-1 {
+  animation: hero-glow-drift-1 24s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.animate-hero-glow-2 {
+  animation: hero-glow-drift-2 28s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
 .animate-marquee {
   animation: marquee-scroll 38s linear infinite;
   will-change: transform;
@@ -222,6 +262,32 @@ h1, h2, h3 {
 .bg-editorial-dots {
   background-image: radial-gradient(rgba(167, 139, 250, 0.14) 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+/* Faint hero dot-grid pattern (~5% opacity) */
+.bg-hero-dot-grid {
+  background-image: radial-gradient(rgba(247, 244, 255, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-hero-glow-headline {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(167, 139, 250, 0.21) 0%,
+    rgba(249, 197, 216, 0.11) 36%,
+    rgba(167, 139, 250, 0.03) 56%,
+    transparent 74%
+  );
+}
+
+.bg-hero-glow-portrait {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(167, 139, 250, 0.22) 0%,
+    rgba(249, 197, 216, 0.12) 38%,
+    rgba(167, 139, 250, 0.03) 58%,
+    transparent 75%
+  );
 }
 
 /* Thin decorative gradient borders & glowing dividers */
@@ -532,6 +598,8 @@ h1, h2, h3 {
   .animate-aurora-1,
   .animate-aurora-2,
   .animate-aurora-3,
+  .animate-hero-glow-1,
+  .animate-hero-glow-2,
   .aurora-flow-text,
   .animate-marquee,
   .animate-scroll-line,

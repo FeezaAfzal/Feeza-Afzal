@@ -16,6 +16,10 @@ import {
   Languages,
   ArrowRight,
   MapPin,
+  Linkedin,
+  Instagram,
+  Github,
+  Mail,
 } from 'lucide-react';
 import { PROFILE, PROJECTS, CERTIFICATIONS } from '../data';
 import { EDITORIAL_EASE, clipReveal, staggerContainer, fadeUp, viewportConfig } from '../lib/motion';
@@ -81,6 +85,8 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
   const chipParallaxY2 = useSpring(useTransform(mouseY, [-1, 1], [8, -8]), { stiffness: 130, damping: 24 });
   const chipParallaxX3 = useSpring(useTransform(mouseX, [-1, 1], [-8, 8]), { stiffness: 130, damping: 24 });
   const chipParallaxY3 = useSpring(useTransform(mouseY, [-1, 1], [9, -9]), { stiffness: 130, damping: 24 });
+  const chipParallaxX4 = useSpring(useTransform(mouseX, [-1, 1], [7, -7]), { stiffness: 130, damping: 24 });
+  const chipParallaxY4 = useSpring(useTransform(mouseY, [-1, 1], [-7, 7]), { stiffness: 130, damping: 24 });
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 768px)');
@@ -174,6 +180,54 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
     },
   ];
 
+  const profileGithub = (PROFILE as { github?: string }).github;
+  const heroSocialLinks = [
+    ...(profileGithub
+      ? [
+          {
+            id: 'github',
+            label: 'GitHub',
+            href: profileGithub,
+            icon: Github,
+            external: true,
+          },
+        ]
+      : []),
+    ...(PROFILE.linkedin
+      ? [
+          {
+            id: 'linkedin',
+            label: 'LinkedIn',
+            href: PROFILE.linkedin,
+            icon: Linkedin,
+            external: true,
+          },
+        ]
+      : []),
+    ...(PROFILE.instagram
+      ? [
+          {
+            id: 'instagram',
+            label: 'Instagram',
+            href: PROFILE.instagram,
+            icon: Instagram,
+            external: true,
+          },
+        ]
+      : []),
+    ...(PROFILE.email
+      ? [
+          {
+            id: 'email',
+            label: 'Email',
+            href: `mailto:${PROFILE.email}`,
+            icon: Mail,
+            external: false,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div className="space-y-24 pb-16">
       {/* Refined SVG Stroke Preloader ("FA" draw-in + percentage counter + lifting curtain) */}
@@ -250,7 +304,30 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
         transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
         className="relative min-h-[calc(100svh-6.25rem)] flex flex-col justify-center py-4 sm:py-6 text-left"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 xl:gap-12 items-center">
+        {/* Subtle Hero Background Depth: Masked Dot-Grid (desktop/tablet) + Slow Drifting Radial Glows */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-4 sm:-inset-x-8 -inset-y-6 z-0 select-none"
+        >
+          {/* Faint dot-grid pattern across the hero (~5% opacity) fading out cleanly at edges */}
+          <div className="hidden md:block absolute inset-0 bg-hero-dot-grid [mask-image:radial-gradient(ellipse_76%_68%_at_50%_46%,#000_20%,transparent_78%)]" />
+
+          {/* Soft radial glow behind the headline (violet with subtle rose, ~20% peak fading seamlessly) */}
+          <div
+            className={`absolute -top-12 -left-16 w-[24rem] h-[24rem] sm:w-[36rem] sm:h-[34rem] lg:w-[44rem] lg:h-[40rem] rounded-full bg-hero-glow-headline ${
+              skipHeavyMotion ? '' : 'animate-hero-glow-1'
+            }`}
+          />
+
+          {/* Soft radial glow behind the portrait (violet with touch of rose, ~22% peak fading seamlessly) */}
+          <div
+            className={`absolute top-[4%] -right-12 lg:right-[-2rem] w-[22rem] h-[22rem] sm:w-[32rem] sm:h-[34rem] lg:w-[38rem] lg:h-[38rem] rounded-full bg-hero-glow-portrait ${
+              skipHeavyMotion ? '' : 'animate-hero-glow-2'
+            }`}
+          />
+        </div>
+
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 xl:gap-12 items-center">
           {/* Left Column: Oversized Typographic Hierarchy */}
           <div className="lg:col-span-7 space-y-5 sm:space-y-6 relative z-10">
             {/* Availability & Role Row */}
@@ -352,6 +429,26 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
                   <ArrowRight className="h-3.5 w-3.5 opacity-75 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5" />
                 </button>
               </Magnetic>
+
+              {/* Subtle Round Glass Social Icon Buttons */}
+              <div className="flex items-center gap-2.5" aria-label="Direct social and contact links">
+                {heroSocialLinks.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
+                      aria-label={item.label}
+                      title={item.label}
+                      className="inline-flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-navy-card/70 backdrop-blur-xl border border-ivory/15 text-ivory/85 shadow-[inset_0_1px_0_rgba(247,244,255,0.12)] transition-[transform,border-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-champagne/55 hover:text-champagne hover:shadow-[0_10px_24px_-6px_rgba(167,139,250,0.45),0_0_14px_-2px_rgba(249,197,216,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  );
+                })}
+              </div>
             </motion.div>
 
             {/* Real Figures Count-Up Bar */}
@@ -510,7 +607,7 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
               <motion.div
                 aria-hidden="true"
                 style={skipPointerMotion ? undefined : { x: chipParallaxX3, y: chipParallaxY3 }}
-                className="hidden sm:block absolute bottom-8 left-4 sm:left-6 z-30"
+                className="hidden sm:block absolute bottom-10 left-3 sm:left-5 z-30"
               >
                 <motion.div
                   animate={skipHeavyMotion ? undefined : { y: [-2.5, 3.5, -2.5] }}
@@ -521,6 +618,37 @@ export default function HomeSection({ onViewWork, onContact }: HomeSectionProps)
                   <span className="font-sans text-[13px] tracking-normal text-ivory font-medium whitespace-nowrap">
                     Content writer
                   </span>
+                </motion.div>
+              </motion.div>
+
+              {/* Floating "Currently" Glass Card overlapping portrait edge (hidden on small mobile screens) */}
+              <motion.div
+                style={skipPointerMotion ? undefined : { x: chipParallaxX4, y: chipParallaxY4 }}
+                className="hidden md:block absolute bottom-4 right-2 sm:right-3 z-30 max-w-[calc(100%-1rem)]"
+              >
+                <motion.div
+                  animate={skipHeavyMotion ? undefined : { y: [3.5, -3.5, 3.5] }}
+                  transition={skipHeavyMotion ? undefined : { duration: 6.4, repeat: Infinity, ease: 'easeInOut' }}
+                  className="rounded-2xl bg-navy-card/82 backdrop-blur-xl border border-ivory/20 px-4 py-2.5 shadow-[0_16px_36px_-10px_rgba(3,2,10,0.88),inset_0_1px_0_rgba(247,244,255,0.18)] space-y-0.5"
+                >
+                  <p className="font-sans text-[11px] font-medium tracking-normal text-lavender">
+                    Currently
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                      {!shouldReduceMotion && (
+                        <motion.span
+                          animate={{ scale: [1, 1.85, 1], opacity: [0.65, 0, 0.65] }}
+                          transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+                          className="absolute inset-0 rounded-full bg-champagne"
+                        />
+                      )}
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-gold" />
+                    </span>
+                    <span className="font-sans text-[13px] tracking-normal text-ivory font-medium whitespace-nowrap">
+                      Available for client work
+                    </span>
+                  </div>
                 </motion.div>
               </motion.div>
             </div>
