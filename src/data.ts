@@ -7,7 +7,7 @@ export const PROFILE = {
   avatarUrl: "https://plain-eeur-prod-public.komododecks.com/202612/13/dOZVA5uqBDWZuDDkXpfH/image.jpg",
   email: "pixelperfecter1234@gmail.com",
   linkedin: "https://www.linkedin.com/in/feeza-afzal-72482b395",
-  instagram: "https://www.instagram.com/feeza.afzal?igsh=YXVyZW5icHU2Zjcx",
+  instagram: "https://www.instagram.com/feezaafzal?lqvp=MWduZzJvaHgzeTN4Zg==",
   phone: "+92 309 1688705",
   languages: ["English", "Urdu", "Punjabi"],
   bio: "Dedicated Computer Science undergraduate at Government College Women University Sialkot (GCWUS), with hands-on experience as a graphic designer, web developer, print-on-demand illustrator, freelance content writer, and home tutor. Skilled at turning ideas into clean, professional digital designs, websites, and written content, and passionate about combining technical and creative skills to build engaging user experiences."
@@ -141,6 +141,17 @@ export const EDUCATION: EducationItem[] = [
 ];
 
 export const CERTIFICATIONS: Certification[] = [
+  {
+    id: "nsdp-certified-affiliate-partner",
+    name: "Certified NSDP Affiliate Partner",
+    issuer: "Naujawan Skills Development Program (NSDP)",
+    year: "2026",
+    issueDate: "18 December 2026",
+    category: "education",
+    badgeIcon: "award",
+    imageUrl: "https://plain-eeur-prod-public.komododecks.com/202612/21/4GGQtMTLnmcejpK3Qxdy/image.png",
+    description: "Certificate of Completion for completing the NSDP Learn & Earn Program and passing its final assessment, issued by the Naujawan Skills Development Program (NSDP) (Certificate No. NSDP-CA-TAP8N9NK, Partner Code NSDP-V3BPPG)."
+  },
   {
     id: "google-cybersecurity-professional-certificate",
     name: "Google Cybersecurity",
